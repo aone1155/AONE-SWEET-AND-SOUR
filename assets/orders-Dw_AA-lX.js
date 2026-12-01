@@ -1,0 +1,32 @@
+import{A as e,_ as t,a as n,c as r,g as i,i as a,o,u as s,v as c}from"./main-COOvRjxt.js";/* empty css              */import"./presence-Bg-PH515.js";var l=document.getElementById(`ordersContainer`),u=document.getElementById(`toast`),d=document.getElementById(`avatarInitial`),f=document.getElementById(`profileIcon`),p=document.getElementById(`adminNavItem`),m=null,h=null,g=null,_=`all`,v=[];function y(){try{return(JSON.parse(localStorage.getItem(`ss_cart_v1`))||[]).reduce((e,t)=>e+(t.qty||1),0)}catch{return 0}}function b(){try{return(JSON.parse(localStorage.getItem(`ss_wishlist_v1`))||[]).length}catch{return 0}}async function x(e){if(!e)g=null,h=null,S(),C();else{h=e;try{let t=r(o,`users`,e.uid),n=await s(t);g=n.exists()?n.data():{name:e.displayName||e.email?.split(`@`)[0]||`User`,role:`customer`}}catch{g={name:e.displayName||e.email?.split(`@`)[0]||`User`,role:`customer`}}S(),C()}}function S(){h?(f.href=`account.html`,g&&g.role===`admin`?(d.className=`avatar-initial admin`,d.textContent=`A`):g&&g.name?(d.className=`avatar-initial`,d.textContent=g.name.charAt(0).toUpperCase()):h.displayName?(d.className=`avatar-initial`,d.textContent=h.displayName.charAt(0).toUpperCase()):h.email?(d.className=`avatar-initial`,d.textContent=h.email.charAt(0).toUpperCase()):(d.className=`avatar-initial`,d.textContent=`U`)):(d.textContent=`U`,d.className=`avatar-initial`,f.href=`login.html`)}function C(){p.style.display=h&&g&&g.role===`admin`?`block`:`none`}function w(){let e=b(),t=y(),n=document.getElementById(`wishlistBadge`),r=document.getElementById(`cartBadge`),i=document.getElementById(`bottomWishlistBadge`),a=document.getElementById(`bottomCartBadge`);e>0?(n&&(n.textContent=e,n.style.display=`block`),i&&(i.textContent=e,i.style.display=`block`)):(n&&(n.style.display=`none`),i&&(i.style.display=`none`)),t>0?(r&&(r.textContent=t,r.style.display=`block`),a&&(a.textContent=t,a.style.display=`block`)):(r&&(r.style.display=`none`),a&&(a.style.display=`none`))}function T(e,t=`success`){u.textContent=e,u.className=`toast-container ${t}`,u.style.display=`block`,requestAnimationFrame(()=>u.classList.add(`show`)),clearTimeout(m),m=setTimeout(()=>{u.classList.remove(`show`),setTimeout(()=>u.style.display=`none`,400)},3e3)}function E(){if(v.length===0){l.innerHTML=`
+                    <div class="empty-orders">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h3>No Orders Found</h3>
+                        <p>You haven't placed any orders yet.</p>
+                        <a href="products.html" class="btn-primary">Start Shopping</a>
+                    </div>
+                `;return}let e=``;v.forEach(t=>{let n=t.createdAt?.toDate?.()||(t.date?new Date(t.date):new Date),r=t.items||[],i=t.status||`pending`,a=i.charAt(0).toUpperCase()+i.slice(1);e+=`
+                    <div class="order-card" onclick="window.location.href='order-details.html?id=${t.id}'">
+                        <div class="order-header">
+                            <span class="order-id">Order #${t.orderNo||t.id}</span>
+                            <span class="order-date">${n.toLocaleDateString()} ${n.toLocaleTimeString()}</span>
+                        </div>
+                        <div class="order-items">
+                            ${r.slice(0,4).map(e=>`
+                                <div class="item-thumb"><img src="${e.image||`placeholder-product.svg`}" alt="${e.name}" loading="lazy" onerror="this.src='placeholder-product.svg'" /></div>
+                            `).join(``)}
+                            ${r.length>4?`<span style="font-size:0.8rem;color:var(--gray-500);display:flex;align-items:center;">+${r.length-4} more</span>`:``}
+                        </div>
+                        <div class="order-footer">
+                            <span class="total">₹${t.total||0}</span>
+                            <span class="status-badge ${i}">${a}</span>
+                        </div>
+                    </div>
+                `}),l.innerHTML=e}var D=[],O=null;function k(){let e=(()=>{try{return JSON.parse(localStorage.getItem(`ss_orders_v1`))||[]}catch{return[]}})(),t=[...D];return e.forEach(e=>{t.find(t=>t.id===e.id||t.orderNo===e.id)||t.push(e)}),t.sort((e,t)=>{let n=e.createdAt?.toDate?.()||e.date||0,r=t.createdAt?.toDate?.()||t.date||0;return new Date(r)-new Date(n)}),t}function A(){if(O&&=(O(),null),!h)D=[],j();else try{let r=c(n(o,`orders`),e(`customerId`,`==`,h.uid));O=t(r,e=>{D=[],e.forEach(e=>{let t=e.data();D.push({...t,id:e.id})}),j()},e=>{console.warn(`Could not load orders from Firestore:`,e.message),D=[],j()})}catch(e){console.warn(`Orders listener error:`,e.message),j()}}function j(){let e=k();v=_===`all`?e:e.filter(e=>(e.status||`pending`)===_),E()}async function M(){A()}document.getElementById(`trackOrderBtn`)?.addEventListener(`click`,()=>{let e=prompt(`Enter your Order ID (e.g., SS12345678):`);if(!e)return;let t=e.trim().toUpperCase();if(t)try{let e=(JSON.parse(localStorage.getItem(`ss_orders_v1`))||[]).find(e=>e.id.toUpperCase()===t);e?window.location.href=`order-details.html?id=${e.id}`:T(`Order not found. Please check your Order ID.`,`error`)}catch{T(`Order not found.`,`error`)}}),window.addEventListener(`storage`,e=>{e.key===`ss_orders_v1`&&M()}),document.querySelectorAll(`.order-tabs button`).forEach(e=>{e.addEventListener(`click`,function(){document.querySelectorAll(`.order-tabs button`).forEach(e=>e.classList.remove(`active`)),this.classList.add(`active`),_=this.dataset.status,j()})}),i(a,async e=>{await x(e),e?(await M(),w()):(l.innerHTML=`
+                    <div class="empty-orders">
+                        <i class="fas fa-lock"></i>
+                        <h3>Please Login</h3>
+                        <p>Login to view your orders.</p>
+                        <a href="login.html" class="btn-primary">Login</a>
+                    </div>
+                `,w())});var N=document.getElementById(`menuToggle`),P=document.getElementById(`sidebarDrawer`),F=document.getElementById(`sidebarOverlay`),I=document.getElementById(`sidebarClose`);N.addEventListener(`click`,()=>{P.classList.add(`open`),F.classList.add(`open`),document.body.style.overflow=`hidden`}),I.addEventListener(`click`,()=>{P.classList.remove(`open`),F.classList.remove(`open`),document.body.style.overflow=``}),F.addEventListener(`click`,()=>{P.classList.remove(`open`),F.classList.remove(`open`),document.body.style.overflow=``});
