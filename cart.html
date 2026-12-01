@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#183b5c">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sweet & Sour · Shopping Cart</title>
@@ -143,6 +150,9 @@
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <script src="img-optimizer.js"></script>
+    <meta name="robots" content="noindex, nofollow">
+<script src="theme-boot.js"></script>
+<script src="site-config.js"></script><script src="order-rules.js"></script>
 </head>
 <body>
     <header class="sticky-header">
@@ -347,19 +357,22 @@
                 `;
             });
 
-            const delivery = subtotal >= 499 ? 0 : 49;
-            const total = subtotal - totalDiscount + delivery;
+            // Minimum order is checked on the combined product total (price x qty). Delivery is never priced here.
+            const R = window.SSOrder;
+            const total = subtotal;
+            const canCheckout = cart.length > 0 && R.meetsMinimum(total);
 
             html += `
                 </div>
                 <div class="cart-summary">
                     <h3>Order Summary</h3>
-                    <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
-                    ${totalDiscount > 0 ? `<div class="summary-row"><span>Discount</span><span class="discount-amount">-₹${totalDiscount}</span></div>` : ''}
-                    <div class="summary-row"><span>Delivery</span><span>${delivery === 0 ? 'FREE' : '₹'+delivery}</span></div>
-                    ${delivery > 0 ? `<div class="delivery-info">🛒 Add ₹${499 - subtotal} more for FREE delivery</div>` : `<div class="delivery-info">🎉 You unlocked FREE delivery</div>`}
+                    <div class="summary-row"><span>Product total</span><span>₹${subtotal}</span></div>
+                    ${totalDiscount > 0 ? `<div class="summary-row"><span>You save</span><span class="discount-amount">₹${totalDiscount}</span></div>` : ''}
                     <div class="summary-row total"><span>Total</span><span>₹${total}</span></div>
-                    <button class="checkout-btn" ${cart.length === 0 ? 'disabled' : ''}>Proceed to Checkout</button>
+                    <div class="delivery-info">${R.DELIVERY_MSG}</div>
+                    ${canCheckout ? '' : `<div class="min-order-box" role="alert" style="margin:.6rem 0;padding:.6rem .75rem;border-radius:10px;background:#FFF4E5;border:1px solid #F5C98A;color:#8a4b00;font-size:.8rem;line-height:1.4">Minimum order value is ${R.inr(R.MIN_ORDER)}. Add ${R.inr(R.remaining(total))} more to continue.</div>`}
+                    <button class="checkout-btn" ${canCheckout ? '' : 'disabled'}>Continue to WhatsApp Order</button>
+                    ${canCheckout ? '' : '<a class="continue-shopping-btn" href="products.html" style="display:block;text-align:center;margin-top:.6rem;font-weight:600;font-size:.85rem;color:var(--primary-blue)">Continue Shopping</a>'}
                 </div>
             `;
 
@@ -379,7 +392,7 @@
             container.querySelectorAll('.move-wishlist').forEach(btn => {
                 btn.addEventListener('click', function(e) { e.stopPropagation(); moveToWishlist(this.dataset.id); });
             });
-            container.querySelector('.checkout-btn')?.addEventListener('click', function() { if (!this.disabled) window.location.href = 'checkout.html'; });
+            container.querySelector('.checkout-btn')?.addEventListener('click', function() { if (!this.disabled && window.SSOrder.meetsMinimum(window.SSOrder.itemsSubtotal(getCart()))) window.location.href = 'checkout.html'; });
             container.querySelectorAll('.cart-item').forEach(item => {
                 item.addEventListener('click', function(e) {
                     if (e.target.closest('button')) return;
@@ -434,5 +447,9 @@
 <a class="floating-whatsapp" href="https://wa.me/917698242215" target="_blank" rel="noopener noreferrer" aria-label="Chat with Sweet and Sour on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <script src="floating-whatsapp.js" defer></script>
 <style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}.floating-whatsapp:hover{transform:translateY(-2px);color:#fff}</style>
-<div class="site-policy-links" style="text-align:center;padding:1rem;font-size:.85rem;"><a href="about.html">About Us</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-shipping-policy.html">Refund &amp; Shipping</a></div></body>
+
+<script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
+<script type="module" src="presence.js"></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ss-admin">
 <head>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#183b5c">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sweet & Sour · Admin Dashboard</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,6 +20,21 @@
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <script src="img-optimizer.js"></script>
+<script src="theme-boot.js"></script>
+<style id="aone-banner-adjust-styles">
+.banner-adjust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.65rem;margin:.5rem 0}
+.banner-adjust-grid label{display:grid;gap:.25rem;font-size:.82rem;font-weight:600}
+.banner-adjust-grid output{font-variant-numeric:tabular-nums;color:#555}
+.banner-adjust-preview{width:100%;max-width:560px;aspect-ratio:16/7;overflow:hidden;border:2px dashed #d2db51;border-radius:12px;background:#faf8ea;position:relative;touch-action:none;cursor:grab}
+.banner-adjust-preview:active{cursor:grabbing}
+.banner-adjust-preview img{width:100%;height:100%;object-fit:cover;transform-origin:center;user-select:none;pointer-events:none}
+
+.ed-color-pair{display:flex;align-items:center;gap:.45rem;min-width:0}
+.ed-color-pair input[type=color]{width:48px;min-width:48px;height:38px;padding:3px}
+.ed-color-pair input[type=text]{width:100%;min-width:0;padding:.55rem .6rem;border:1px solid var(--gray-300,#d1d5db);border-radius:8px;font:500 .82rem ui-monospace,monospace}
+.ed-hex-error{display:block;min-height:1em;color:#b42318;font-size:.72rem;margin-top:.15rem}
+.ed-color-pair [aria-invalid=true]{border-color:#b42318!important}
+</style>
 </head>
 <body>
     <header class="sticky-header">
@@ -170,6 +191,8 @@
         /* ==================== SIDEBAR MENU ==================== */
         const menuItems = [
             { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+            { id: 'editor', label: 'Store Editor', icon: 'fa-sliders-h' },
+            { id: 'appearance', label: 'Appearance & Themes', icon: 'fa-palette' },
             { id: 'products', label: 'Products', icon: 'fa-box' },
             { id: 'categories', label: 'Categories', icon: 'fa-tags' },
             { id: 'banners', label: 'Banners', icon: 'fa-images' },
@@ -177,6 +200,9 @@
             { id: 'users', label: 'Users', icon: 'fa-users' },
             { id: 'reviews', label: 'Reviews', icon: 'fa-star' },
             { id: 'announcements', label: 'Announcements', icon: 'fa-bullhorn' },
+            { id: 'inventory', label: 'Inventory', icon: 'fa-warehouse' },
+            { id: 'coupons', label: 'Coupons', icon: 'fa-ticket-alt' },
+            { id: 'export', label: 'Export Data', icon: 'fa-file-csv' },
             { id: 'reports', label: 'Monthly Reports', icon: 'fa-chart-line' },
             { id: 'settings', label: 'Settings', icon: 'fa-cog' }
         ];
@@ -261,6 +287,7 @@
 
         /* ==================== DASHBOARD ==================== */
         function renderDashboard() {
+            if (window.__adminExt && window.__adminExt.dashboardHtml) { renderAdminLayout(window.__adminExt.dashboardHtml()); window.__adminExt.afterDashboard(); return; }
             const stats = {
                 totalProducts: allProducts.length,
                 activeProducts: allProducts.filter(p => p.isActive !== false).length,
@@ -425,6 +452,16 @@
                     <div class="form-group"><label for="pOldPrice">Original Price</label><input type="number" id="pOldPrice" step="0.01" value="${product?.oldPrice || product?.salePrice || ''}" /></div>
                     <div class="form-group"><label for="pCategory">Category *</label><select id="pCategory" required><option value="">Select Category</option>${categoryOptions}</select></div>
                     <div class="form-group"><label for="pBrand">Brand</label><input type="text" id="pBrand" value="${product?.brand || ''}" /></div>
+                    <div class="form-group"><label for="pNameGu">Gujarati name</label><input type="text" id="pNameGu" lang="gu" value="${(product?.nameGu || '').replace(/"/g, '&quot;')}" placeholder="ગુજરાતી નામ" /></div>
+                    <div class="form-group"><label for="pSubcat">Subcategory</label><input type="text" id="pSubcat" value="${(product?.subcategory || '').replace(/"/g, '&quot;')}" /></div>
+                    <div class="form-group"><label for="pWeight">Product weight</label><input type="text" id="pWeight" value="${(product?.weight || '').replace(/"/g, '&quot;')}" placeholder="e.g. 250g" /></div>
+                    <div class="form-group"><label for="pBadge">Custom badge text</label><input type="text" id="pBadge" maxlength="14" value="${(product?.badgeText || '').replace(/"/g, '&quot;')}" placeholder="e.g. Hot, New (empty = auto % OFF)" /></div>
+                    <div class="form-group"><label for="pOrder">Display order (lower = first)</label><input type="number" id="pOrder" step="1" value="${typeof product?.displayOrder === 'number' ? product.displayOrder : ''}" placeholder="optional" /></div>
+                    <div class="form-group full" style="display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.85rem;">
+                        <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="pBest" ${product?.bestSeller ? 'checked' : ''} /> Best Seller</label>
+                        <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="pNew" ${product?.newArrival ? 'checked' : ''} /> New Arrival</label>
+                        <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="pFeat" ${product?.featured ? 'checked' : ''} /> Featured</label>
+                    </div>
                     <div class="form-group"><label for="pPackSizes">Pack sizes (comma separated)</label><input type="text" id="pPackSizes" value="${(product?.packSizes || ['250g','500g','1kg']).join(', ')}" placeholder="250g, 500g, 1kg" /></div>
                     <div class="form-group"><label for="pStock">Stock availability</label><select id="pStock"><option value="true" ${product?.inStock !== false ? 'selected' : ''}>In stock</option><option value="false" ${product?.inStock === false ? 'selected' : ''}>Out of stock</option></select></div>
 
@@ -550,12 +587,23 @@
                 const description = document.getElementById('pDescription').value.trim();
                 const status = document.getElementById('pStatus').value;
                 const isActive = status === 'active';
+                const orderRaw = document.getElementById('pOrder').value.trim();
+                const extra = {
+                    nameGu: document.getElementById('pNameGu').value.trim().slice(0, 120),
+                    subcategory: document.getElementById('pSubcat').value.trim().slice(0, 60),
+                    weight: document.getElementById('pWeight').value.trim().slice(0, 30),
+                    badgeText: document.getElementById('pBadge').value.trim().slice(0, 14),
+                    bestSeller: document.getElementById('pBest').checked,
+                    newArrival: document.getElementById('pNew').checked,
+                    featured: document.getElementById('pFeat').checked,
+                    displayOrder: orderRaw === '' ? null : (parseInt(orderRaw, 10) || 0)
+                };
                 if (!name || !price || !categoryId) { showToast('Please fill in all required fields', 'error'); return; }
                 const category = allCategories.find(c => c.id === categoryId);
                 const productData = {
                     name, sku, price, oldPrice: oldPrice > price ? oldPrice : 0,
                     categoryId, categoryName: category?.name || '',
-                    brand, description, flavours, packSizes, inStock, isActive, updatedAt: Timestamp.now()
+                    brand, description, flavours, packSizes, inStock, isActive, ...extra, updatedAt: Timestamp.now()
                 };
                 const submitBtn = document.getElementById('productSubmitBtn');
                 submitBtn.disabled = true;
@@ -643,6 +691,7 @@
                                         <td>${c.sortOrder || 0}</td>
                                         <td><span class="status-badge ${c.isActive !== false ? 'active' : 'inactive'}">${c.isActive !== false ? 'Active' : 'Inactive'}</span></td>
                                         <td>
+                                            <button class="btn-sm" data-move="categories" data-dir="-1" data-id="${c.id}" aria-label="Move up" title="Move up">↑</button><button class="btn-sm" data-move="categories" data-dir="1" data-id="${c.id}" aria-label="Move down" title="Move down">↓</button>
                                             <button class="btn-sm btn-edit" data-id="${c.id}">Edit</button>
                                             <button class="btn-sm btn-toggle" data-id="${c.id}">${c.isActive !== false ? 'Deactivate' : 'Activate'}</button>
                                             <button class="btn-sm btn-delete" data-id="${c.id}">Delete</button>
@@ -684,7 +733,9 @@
             const modalHtml = `
                 <form id="categoryForm" class="admin-form">
                     <div class="form-group full"><label for="cName">Category Name *</label><input type="text" id="cName" value="${cat?.name || ''}" required /></div>
-                    <div class="form-group"><label for="cIcon">Icon (FontAwesome class)</label><input type="text" id="cIcon" value="${cat?.icon || 'fa-tag'}" placeholder="fa-tag" /></div>
+                    <div class="form-group full"><label for="cImage">Category Image (shown only on Categories page)</label><input type="file" id="cImage" accept="image/*" /><div id="categoryImagePreview" style="margin-top:10px;display:flex;align-items:center;gap:12px;">${cat?.imageUrl ? `<img src="${cat.imageUrl}" alt="Current category image" style="width:64px;height:64px;object-fit:cover;border-radius:14px;" />` : '<span style="font-size:.82rem;color:#888;">No image uploaded. Existing icon will be used.</span>'}</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.82rem;"><input type="checkbox" id="cRemoveImage" /> Remove current image and use icon</label></div>
+                    <div class="form-group"><label for="cIcon">Fallback Icon (FontAwesome class)</label><input type="text" id="cIcon" value="${cat?.icon || 'fa-tag'}" placeholder="fa-tag" /></div>
+                    <div class="form-group"><label style="display:flex;gap:6px;align-items:center;margin-top:1.6rem;"><input type="checkbox" id="cHome" ${cat?.hideOnHome === true ? '' : 'checked'} /> Show in homepage "Shop by Category"</label></div>
                     <div class="form-group"><label for="cSort">Sort Order</label><input type="number" id="cSort" value="${cat?.sortOrder || 0}" /></div>
                     <div class="form-group"><label for="cStatus">Status</label>
                         <select id="cStatus"><option value="active" ${cat?.isActive !== false ? 'selected' : ''}>Active</option><option value="inactive" ${cat?.isActive === false ? 'selected' : ''}>Inactive</option></select>
@@ -697,19 +748,40 @@
             `;
             openModal(`${categoryId ? 'Edit' : 'Add'} Category`, modalHtml);
 
+            const categoryFileInput = document.getElementById('cImage');
+            categoryFileInput?.addEventListener('change', () => {
+                const file = categoryFileInput.files?.[0];
+                const preview = document.getElementById('categoryImagePreview');
+                if (!file || !preview) return;
+                if (!file.type.startsWith('image/')) { showToast('Please select an image file', 'error'); categoryFileInput.value = ''; return; }
+                const reader = new FileReader();
+                reader.onload = () => { preview.innerHTML = `<img src="${reader.result}" alt="Category image preview" style="width:64px;height:64px;object-fit:cover;border-radius:14px;" /><span style="font-size:.82rem;color:#888;">Preview</span>`; };
+                reader.readAsDataURL(file);
+            });
             document.getElementById('categoryForm')?.addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const name = document.getElementById('cName').value.trim();
                 const icon = document.getElementById('cIcon').value.trim() || 'fa-tag';
                 const sortOrder = parseInt(document.getElementById('cSort').value) || 0;
                 const isActive = document.getElementById('cStatus').value === 'active';
+                const imageFile = categoryFileInput?.files?.[0];
+                const removeImage = document.getElementById('cRemoveImage')?.checked;
                 if (!name) { showToast('Category name is required', 'error'); return; }
-                const data = { name, icon, sortOrder, isActive, updatedAt: Timestamp.now() };
+                const submit = this.querySelector('[type="submit"]');
+                if (submit) { submit.disabled = true; submit.textContent = 'Saving...'; }
+                const data = { name, icon, sortOrder, isActive, hideOnHome: !document.getElementById('cHome').checked, updatedAt: Timestamp.now() };
                 try {
+                    if (removeImage) data.imageUrl = '';
+                    if (imageFile) {
+                        showUploadToast('Uploading category image...', true);
+                        const uploaded = await uploadImageToImgBB(imageFile);
+                        data.imageUrl = uploaded.url;
+                        hideUploadToast();
+                    }
                     if (categoryId) { await updateDoc(doc(db, 'categories', categoryId), data); showToast('Category updated!', 'success'); }
                     else { data.createdAt = Timestamp.now(); await addDoc(collection(db, 'categories'), data); showToast('Category created!', 'success'); }
                     closeModal();
-                } catch (error) { showToast('Error saving category', 'error'); }
+                } catch (error) { hideUploadToast(); console.error('Category save failed:', error); showToast(`Error saving category: ${error.message || 'Please try again'}`, 'error'); if (submit) { submit.disabled = false; submit.textContent = categoryId ? 'Update Category' : 'Create Category'; } }
             });
         }
 
@@ -738,6 +810,8 @@
                                         <td>${b.sortOrder || 0}</td>
                                         <td><span class="status-badge ${b.isActive !== false ? 'active' : 'inactive'}">${b.isActive !== false ? 'Active' : 'Inactive'}</span></td>
                                         <td>
+                                            <button class="btn-sm" data-move="banners" data-dir="-1" data-id="${b.id}" aria-label="Move up" title="Move up">↑</button><button class="btn-sm" data-move="banners" data-dir="1" data-id="${b.id}" aria-label="Move down" title="Move down">↓</button>
+                                            <button class="btn-sm" data-first="${b.id}" title="Show this banner first">★ First</button>
                                             <button class="btn-sm btn-edit" data-id="${b.id}">Edit</button>
                                             <button class="btn-sm btn-toggle" data-id="${b.id}">${b.isActive !== false ? 'Deactivate' : 'Activate'}</button>
                                             <button class="btn-sm btn-delete" data-id="${b.id}">Delete</button>
@@ -795,6 +869,22 @@
                     <div class="form-group full"><label for="bSubtitle">Subtitle</label><input type="text" id="bSubtitle" value="${banner?.subtitle || ''}" /></div>
                     <div class="form-group"><label for="bCta">Button Text</label><input type="text" id="bCta" value="${banner?.cta || 'Shop Now'}" /></div>
                     <div class="form-group"><label for="bBg">Background (CSS gradient or color)</label><input type="text" id="bBg" value="${banner?.bg || 'linear-gradient(135deg, #1A8CFF, #2ECC71)'}" /></div>
+                    <div class="form-group"><label for="bPos">Text position</label><select id="bPos">${[['bottom-left','Bottom left'],['bottom-center','Bottom center'],['bottom-right','Bottom right'],['center','Center'],['top-left','Top left']].map(([v,l]) => `<option value="${v}" ${(banner?.textPos || 'bottom-left') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                    <div class="form-group"><label for="bAlign">Text alignment</label><select id="bAlign">${['left','center','right'].map(v => `<option value="${v}" ${(banner?.textAlign || 'left') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+                    <div class="form-group"><label for="bTSize">Heading size (px)</label><input type="number" id="bTSize" min="14" max="64" value="${banner?.titleSize || 26}" /></div>
+                    <div class="form-group"><label for="bTColor">Text color</label><input type="color" id="bTColor" value="${/^#[0-9a-f]{6}$/i.test(banner?.textColor || '') ? banner.textColor : '#ffffff'}" /></div>
+                    <div class="form-group"><label for="bFit">Image fit</label><select id="bFit"><option value="cover" ${(banner?.fit || 'cover') === 'cover' ? 'selected' : ''}>Cover (fill)</option><option value="contain" ${banner?.fit === 'contain' ? 'selected' : ''}>Contain (whole image)</option></select></div>
+                    <div class="form-group"><label for="bImgPos">Image position preset</label><select id="bImgPos">${['center','top','bottom','left','right'].map(v => `<option value="${v}" ${(banner?.position || 'center') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+                    <div class="form-group full"><label>Image adjustment – zoom and focal point</label>
+                      <div class="banner-adjust-grid">
+                        <label>Zoom <input type="range" id="bScale" min="1" max="2.5" step=".05" value="${banner?.imageScale || 1}"><output id="bScaleOut">${banner?.imageScale || 1}×</output></label>
+                        <label>Horizontal <input type="range" id="bPosX" min="0" max="100" step="1" value="${banner?.positionX ?? 50}"><output id="bPosXOut">${banner?.positionX ?? 50}%</output></label>
+                        <label>Vertical <input type="range" id="bPosY" min="0" max="100" step="1" value="${banner?.positionY ?? 50}"><output id="bPosYOut">${banner?.positionY ?? 50}%</output></label>
+                        <button type="button" class="btn-secondary" id="bResetAdjust">Reset image position</button>
+                      </div>
+                      <div id="bannerAdjustPreview" class="banner-adjust-preview" aria-label="Draggable banner image preview"><img id="bannerAdjustImg" src="${bannerImageUrl || ''}" alt="Banner preview" style="${bannerImageUrl ? '' : 'display:none;'}"></div>
+                      <small>Drag the image to set its focal point. Original uploaded image is preserved; adjustments are stored as display settings.</small>
+                    </div>
                     <div class="form-group"><label for="bSort">Sort Order</label><input type="number" id="bSort" value="${banner?.sortOrder || 0}" /></div>
                     <div class="form-group"><label for="bStatus">Status</label>
                         <select id="bStatus"><option value="active" ${banner?.isActive !== false ? 'selected' : ''}>Active</option><option value="inactive" ${banner?.isActive === false ? 'selected' : ''}>Inactive</option></select>
@@ -853,10 +943,32 @@
             const fileInput = document.getElementById('bannerFileInput');
             const previewContainer = document.getElementById('bannerPreviewContainer');
 
+            let bannerPreviewUrl = bannerImageUrl || '';
+            const scaleInput = document.getElementById('bScale'), xInput = document.getElementById('bPosX'), yInput = document.getElementById('bPosY');
+            const adjustImg = document.getElementById('bannerAdjustImg'), adjustStage = document.getElementById('bannerAdjustPreview');
+            function updateBannerAdjustment() {
+                if (!adjustImg) return;
+                const scale = parseFloat(scaleInput?.value || 1), x = parseInt(xInput?.value || 50, 10), y = parseInt(yInput?.value || 50, 10);
+                adjustImg.style.transform = `scale(${scale})`;
+                adjustImg.style.objectPosition = `${x}% ${y}%`;
+                document.getElementById('bScaleOut').textContent = scale.toFixed(2).replace(/0+$/,'').replace(/\.$/,'') + '×';
+                document.getElementById('bPosXOut').textContent = x + '%';
+                document.getElementById('bPosYOut').textContent = y + '%';
+            }
+            [scaleInput,xInput,yInput].forEach(el => el?.addEventListener('input', updateBannerAdjustment));
+            document.getElementById('bResetAdjust')?.addEventListener('click', () => { scaleInput.value = 1; xInput.value = 50; yInput.value = 50; updateBannerAdjustment(); });
+            let dragPoint = null;
+            adjustStage?.addEventListener('pointerdown', e => { if (!bannerPreviewUrl) return; dragPoint = { x:e.clientX, y:e.clientY, px:+xInput.value, py:+yInput.value }; adjustStage.setPointerCapture(e.pointerId); });
+            adjustStage?.addEventListener('pointermove', e => { if (!dragPoint) return; const r=adjustStage.getBoundingClientRect(); xInput.value=Math.max(0,Math.min(100,Math.round(dragPoint.px+(e.clientX-dragPoint.x)/r.width*100))); yInput.value=Math.max(0,Math.min(100,Math.round(dragPoint.py+(e.clientY-dragPoint.y)/r.height*100))); updateBannerAdjustment(); });
+            adjustStage?.addEventListener('pointerup', () => { dragPoint=null; });
             function showBannerPreview(file) {
                 if (!previewContainer) return;
-                previewContainer.innerHTML = `<div style="margin-top:0.5rem;position:relative;display:inline-block;"><img src="${URL.createObjectURL(file)}" style="max-width:200px;max-height:100px;border-radius:4px;border:1px solid var(--gray-200);" /><button type="button" style="position:absolute;top:-8px;right:-8px;background:#D32F2F;color:white;border-radius:50%;width:20px;height:20px;font-size:0.6rem;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;" onclick="this.parentElement.remove(); document.getElementById('bannerFileInput').value=''; selectedBannerFile=null;">×</button></div>`;
+                bannerPreviewUrl = URL.createObjectURL(file);
+                if (adjustImg) { adjustImg.src = bannerPreviewUrl; adjustImg.style.display = 'block'; }
+                previewContainer.innerHTML = `<div style="margin-top:.5rem;font-size:.8rem;color:#167a45">New image selected – preview above. Original file will be uploaded without cropping.</div>`;
+                updateBannerAdjustment();
             }
+            if (bannerPreviewUrl && adjustImg) updateBannerAdjustment();
 
             uploadArea?.addEventListener('click', () => fileInput?.click());
             uploadArea?.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
@@ -911,7 +1023,14 @@
                         link = `products.html?category=${categoryId}`;
                     }
 
-                    const data = { title, subtitle, cta, link, bg, sortOrder, isActive, action, productId, categoryId, updatedAt: Timestamp.now() };
+                    const data = { title, subtitle, cta, link, bg, sortOrder, isActive, action, productId, categoryId,
+                        textPos: document.getElementById('bPos').value, textAlign: document.getElementById('bAlign').value,
+                        titleSize: Math.min(64, Math.max(14, parseInt(document.getElementById('bTSize').value, 10) || 26)),
+                        textColor: document.getElementById('bTColor').value, fit: document.getElementById('bFit').value, position: document.getElementById('bImgPos').value,
+                        imageScale: Math.min(2.5, Math.max(1, parseFloat(document.getElementById('bScale').value) || 1)),
+                        positionX: Math.min(100, Math.max(0, parseInt(document.getElementById('bPosX').value, 10) || 50)),
+                        positionY: Math.min(100, Math.max(0, parseInt(document.getElementById('bPosY').value, 10) || 50)),
+                        updatedAt: Timestamp.now() };
                     if (selectedBannerFile) {
                         showUploadToast('Uploading banner image...', true);
                         try { const r = await uploadImageToImgBB(selectedBannerFile); data.image = r.url; hideUploadToast(); showToast('Banner image uploaded!', 'success'); }
@@ -1116,7 +1235,7 @@
                         <p style="font-size:0.85rem;margin-bottom:0.3rem;"><strong>Status:</strong> <span class="status-badge ${statusClass}">${statusClass.charAt(0).toUpperCase() + statusClass.slice(1)}</span></p>
                         <p style="font-size:0.85rem;margin-bottom:0.3rem;"><strong>Total:</strong> ₹${order.total || 0}</p>
                         ${order.discount ? `<p style="font-size:0.85rem;margin-bottom:0.3rem;"><strong>Discount:</strong> -₹${order.discount}</p>` : ''}
-                        <p style="font-size:0.85rem;margin-bottom:0.3rem;"><strong>Delivery:</strong> ${typeof order.delivery === 'number' ? (order.delivery === 0 ? 'FREE' : '₹'+order.delivery) : (order.delivery || 'To be confirmed')}</p>
+                        <p style="font-size:0.85rem;margin-bottom:0.3rem;"><strong>Delivery:</strong> ${typeof order.delivery === 'number' ? (order.delivery === 0 ? 'To be confirmed' : '₹'+order.delivery) : (order.delivery || 'To be confirmed')}</p>
                     </div>
                     <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:1rem;">
                         <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;color:var(--dark-text);"><i class="fas fa-user" style="color:var(--primary-blue);"></i> Customer Details</h4>
@@ -1589,6 +1708,83 @@
             });
         }
 
+        /* ==================== INVENTORY / COUPONS / EXPORT (added) ==================== */
+        let allCoupons = [], unsubscribeCoupons = null, inventoryQuery = '';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function downloadCSV(name, rows) {
+            const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(a); a.click(); a.remove();
+            showToast('Export downloaded', 'success');
+        }
+        const dstr = t => { try { return (t?.toDate ? t.toDate() : new Date(t)).toLocaleString('en-IN'); } catch { return ''; } };
+
+        function renderInventory() {
+            const q = inventoryQuery.toLowerCase();
+            const list = allProducts.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q));
+            const out = allProducts.filter(p => p.inStock === false).length;
+            renderAdminLayout(`
+              <div class="admin-panel">
+                <div class="panel-title"><span><i class="fas fa-warehouse"></i> Inventory</span>
+                  <input id="invSearch" placeholder="Search product / SKU" value="${esc(inventoryQuery)}" style="padding:.4rem .8rem;border:1px solid var(--gray-200);border-radius:8px;font-size:.85rem;"></div>
+                <p style="font-size:.85rem;color:var(--gray-500);margin-bottom:.6rem;">Total: <b>${allProducts.length}</b> · In stock: <b style="color:#2e7d32">${allProducts.length - out}</b> · Out of stock: <b style="color:#D32F2F">${out}</b></p>
+                <div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Product</th><th>SKU</th><th>Status</th><th>Action</th></tr></thead><tbody>
+                ${list.length ? list.map(p => `<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku || '-')}</td>
+                  <td>${p.inStock === false ? '<span style="color:#D32F2F;font-weight:600">Out of stock</span>' : '<span style="color:#2e7d32;font-weight:600">In stock</span>'}</td>
+                  <td><button class="btn-primary inv-toggle" data-id="${p.id}" data-in="${p.inStock === false ? 1 : 0}" style="padding:.25rem .8rem;font-size:.8rem;">${p.inStock === false ? 'Mark In stock' : 'Mark Out of stock'}</button></td></tr>`).join('')
+                  : '<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--gray-500)">No products found.</td></tr>'}
+                </tbody></table></div></div>`);
+            document.getElementById('invSearch')?.addEventListener('input', e => { inventoryQuery = e.target.value; renderInventory(); const i = document.getElementById('invSearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+            document.querySelectorAll('.inv-toggle').forEach(b => b.addEventListener('click', async () => {
+                try { await updateDoc(doc(db, 'products', b.dataset.id), { inStock: b.dataset.in === '1', updatedAt: Timestamp.now() }); const p = allProducts.find(x => x.id === b.dataset.id); if (p) p.inStock = b.dataset.in === '1'; showToast('Stock updated', 'success'); renderInventory(); }
+                catch (e) { showToast('Could not update stock', 'error'); }
+            }));
+        }
+
+        function renderCoupons() {
+            if (!unsubscribeCoupons) unsubscribeCoupons = onSnapshot(collection(db, 'coupons'), snap => { allCoupons = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (currentTab === 'coupons') renderCoupons(); }, () => {});
+            renderAdminLayout(`
+              <div class="admin-panel">
+                <div class="panel-title"><span><i class="fas fa-ticket-alt"></i> Coupons (${allCoupons.length})</span>
+                  <button class="btn-primary" id="addCouponBtn" style="padding:.3rem 1rem;font-size:.85rem;"><i class="fas fa-plus"></i> Add Coupon</button></div>
+                <div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+                ${allCoupons.length ? allCoupons.map(c => `<tr><td><strong>${esc(c.code)}</strong></td><td>${c.type === 'percent' ? esc(c.value) + '%' : '₹' + esc(c.value)}</td><td>₹${esc(c.minOrder || 0)}</td>
+                  <td>${c.isActive ? 'Active' : 'Disabled'}</td>
+                  <td><button class="btn-primary cp-toggle" data-id="${c.id}" data-on="${c.isActive ? 0 : 1}" style="padding:.2rem .7rem;font-size:.78rem;">${c.isActive ? 'Disable' : 'Enable'}</button>
+                      <button class="btn-primary cp-del" data-id="${c.id}" style="padding:.2rem .7rem;font-size:.78rem;background:#D32F2F;">Delete</button></td></tr>`).join('')
+                  : '<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--gray-500)">No coupons yet.</td></tr>'}
+                </tbody></table></div></div>`);
+            document.getElementById('addCouponBtn')?.addEventListener('click', () => {
+                openModal('Add Coupon', `<div class="form-group"><label>Code</label><input id="cpCode" placeholder="WELCOME10" style="text-transform:uppercase"></div>
+                  <div class="form-group"><label>Type</label><select id="cpType"><option value="percent">Percent (%)</option><option value="flat">Flat (₹)</option></select></div>
+                  <div class="form-group"><label>Value</label><input id="cpValue" type="number" min="1"></div>
+                  <div class="form-group"><label>Minimum order (₹)</label><input id="cpMin" type="number" min="0" value="0"></div>
+                  <button class="btn-primary" id="cpSave" style="width:100%;margin-top:.6rem;">Save Coupon</button>`);
+                document.getElementById('cpSave').addEventListener('click', async () => {
+                    const code = document.getElementById('cpCode').value.trim().toUpperCase(), value = Number(document.getElementById('cpValue').value);
+                    if (!code || !(value > 0)) { showToast('Enter code and a valid value', 'error'); return; }
+                    try { await addDoc(collection(db, 'coupons'), { code, type: document.getElementById('cpType').value, value, minOrder: Number(document.getElementById('cpMin').value) || 0, isActive: true, createdAt: Timestamp.now() }); closeModal(); showToast('Coupon added', 'success'); }
+                    catch (e) { showToast('Could not save coupon', 'error'); }
+                });
+            });
+            document.querySelectorAll('.cp-toggle').forEach(b => b.addEventListener('click', async () => { try { await updateDoc(doc(db, 'coupons', b.dataset.id), { isActive: b.dataset.on === '1' }); showToast('Coupon updated', 'success'); } catch { showToast('Update failed', 'error'); } }));
+            document.querySelectorAll('.cp-del').forEach(b => b.addEventListener('click', async () => { if (!confirm('Delete this coupon?')) return; try { await deleteDoc(doc(db, 'coupons', b.dataset.id)); showToast('Coupon deleted', 'success'); } catch { showToast('Delete failed', 'error'); } }));
+        }
+
+        function renderExport() {
+            const card = (id, icon, t, d) => `<div style="background:var(--gray-50);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--gray-200);"><h4 style="font-weight:700;margin-bottom:.3rem;"><i class="fas ${icon}"></i> ${t}</h4><p style="font-size:.85rem;color:var(--gray-500);margin-bottom:.5rem;">${d}</p><button class="btn-primary" id="${id}" style="padding:.4rem 1.2rem;font-size:.85rem;"><i class="fas fa-download"></i> Download CSV</button></div>`;
+            renderAdminLayout(`<div class="admin-panel"><div class="panel-title"><span><i class="fas fa-file-csv"></i> Export Data</span></div>
+              <div style="display:grid;gap:1rem;max-width:600px;">
+              ${card('exOrders', 'fa-shopping-bag', 'Orders (' + allOrders.length + ')', 'Order ID, customer, phone, total, status, date.')}
+              ${card('exUsers', 'fa-users', 'Customers (' + allUsers.length + ')', 'Name, email, phone, role, status.')}
+              ${card('exProducts', 'fa-box', 'Products (' + allProducts.length + ')', 'Name, SKU, price, stock status.')}</div></div>`);
+            document.getElementById('exOrders')?.addEventListener('click', () => downloadCSV('orders', [['Order ID', 'Customer', 'Phone', 'Total', 'Status', 'Date']].concat(allOrders.map(o => [o.orderId || o.id, o.customerName || o.name || '', o.customerPhone || o.phone || '', o.total, o.status, dstr(o.createdAt)]))));
+            document.getElementById('exUsers')?.addEventListener('click', () => downloadCSV('customers', [['Name', 'Email', 'Phone', 'Role', 'Status']].concat(allUsers.map(u => [u.name, u.email, u.phone, u.role, u.status]))));
+            document.getElementById('exProducts')?.addEventListener('click', () => downloadCSV('products', [['Name', 'SKU', 'Price', 'In stock']].concat(allProducts.map(p => [p.name, p.sku, p.price, p.inStock === false ? 'No' : 'Yes']))));
+        }
+
         /* ==================== TAB NAVIGATION ==================== */
         function switchTab(tab) {
             currentTab = tab;
@@ -1601,8 +1797,12 @@
                 case 'users': renderUsers(); break;
                 case 'reviews': renderReviews(); break;
                 case 'announcements': renderAnnouncements(); break;
+                case 'inventory': renderInventory(); break;
+                case 'coupons': renderCoupons(); break;
+                case 'export': renderExport(); break;
                 case 'reports': renderReports(); break;
                 case 'settings': renderSettings(); break;
+                case 'editor': case 'appearance': if (window.__adminExt) window.__adminExt.render(tab); else showToast('Editor is still loading, please try again', 'warning'); break;
                 default: renderDashboard();
             }
         }
@@ -1810,7 +2010,22 @@
         overlay?.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; });
 
         window.addEventListener('beforeunload', cleanupListeners);
+
+        /* ===== API for admin-extensions.js (Store Editor, themes, live visitors) ===== */
+        window.__adminApi = {
+            db, auth, Timestamp,
+            get products() { return allProducts; }, get categories() { return allCategories; },
+            get orders() { return allOrders; }, get users() { return allUsers; }, get banners() { return allBanners; },
+            get reviews() { return allReviews; }, get tab() { return currentTab; },
+            renderLayout: renderAdminLayout, showToast, isAdmin, openModal, closeModal,
+            uploadImageToImgBB, validateImageFile, rerender: () => switchTab(currentTab), switchTab
+        };
+        window.dispatchEvent(new Event('admin-api-ready'));
     </script>
+    <script type="module" src="admin-extensions.js"></script>
 <a class="floating-whatsapp" href="https://wa.me/917698242215" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-<script src="floating-whatsapp.js" defer></script><style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}</style></body>
+<script src="floating-whatsapp.js" defer></script><style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}</style>
+<script src="site-config.js"></script><script src="sound-effects.js" defer></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

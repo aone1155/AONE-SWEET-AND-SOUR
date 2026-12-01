@@ -1,33 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#183b5c">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sweet &amp; Sour · Premium Khattu Kharu, Chocolates &amp; Dry Fruits Online</title>
 
     <meta name="description" content="Shop authentic Khattu Kharu, premium chocolates, dry fruits, berries and seasonal specialities at Sweet & Sour. Fast delivery, 100% authentic products, 365 days open.">
-    <meta name="keywords" content="Sweet and Sour, Khattu Kharu, Surat sweets, chocolates online, dry fruits, Indian snacks, premium sweets">
     <meta name="author" content="Sweet & Sour">
     <meta name="robots" content="index, follow">
 
-    <link rel="canonical" href="./">
-    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1A8CFF">
+    <link rel="canonical" href="https://aonesweetandsour.com/">
 
     <meta property="og:title" content="Sweet &amp; Sour — Premium Khattu Kharu &amp; Chocolates">
     <meta property="og:description" content="Authentic Gujarati flavours, premium chocolates, dry fruits and seasonal specialities. Order online with fast delivery.">
-    <meta property="og:image" content="logo.png">
-    <meta property="og:url" content="./">
+    <meta property="og:image" content="https://aonesweetandsour.com/logo.png">
+    <meta property="og:url" content="https://aonesweetandsour.com/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Sweet &amp; Sour">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sweet &amp; Sour — Premium Khattu Kharu &amp; Chocolates">
     <meta name="twitter:description" content="Authentic Gujarati flavours, premium chocolates, dry fruits and seasonal specialities.">
-    <meta name="twitter:image" content="logo.png">
+    <meta name="twitter:image" content="https://aonesweetandsour.com/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +36,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script>window.__ssNoRemoteTheme = true;</script>
+    <script src="theme-boot.js"></script>
+    <script src="site-config.js"></script><script src="order-rules.js"></script><script src="enquire.js" defer></script>
+
 
     <script type="application/ld+json">
     {
@@ -45,7 +50,7 @@
           "@id": "#organization",
           "name": "Sweet & Sour",
           "url": "",
-          "logo": "logo.png",
+          "logo": "https://aonesweetandsour.com/logo.png",
           "description": "Premium Khattu Kharu, chocolates, dry fruits and seasonal specialities.",
           "contactPoint": {
             "@type": "ContactPoint",
@@ -57,7 +62,7 @@
         {
           "@type": "WebSite",
           "@id": "#website",
-          "url": "",
+          "url": "https://aonesweetandsour.com/",
           "name": "Sweet & Sour",
           "publisher": { "@id": "#organization" },
           "potentialAction": {
@@ -185,10 +190,12 @@
         var canonical = document.querySelector('link[rel="canonical"]');
         var ogUrl = document.querySelector('meta[property="og:url"]');
         var ogImage = document.querySelector('meta[property="og:image"]');
-        var base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+        var base = 'https://aonesweetandsour.com/';
         if (canonical) canonical.href = base;
         if (ogUrl) ogUrl.content = base;
         if (ogImage) ogImage.content = new URL('logo.png', base).href;
+        var twitterImage = document.querySelector('meta[name="twitter:image"]');
+        if (twitterImage) twitterImage.content = new URL('logo.png', base).href;
       })();
     </script>
 
@@ -208,17 +215,6 @@
 </head>
 <body>
 
-    <div class="entry-overlay" id="entryOverlay">
-        <div class="entry-logo">
-            <img src="logo.png" alt="Sweet & Sour" onerror="this.style.display='none'" />
-            <span class="entry-name">
-                <span class="brand-sweet">Sweet</span>
-                <span class="brand-and">&amp;</span>
-                <span class="brand-sour">Sour</span>
-            </span>
-        </div>
-    </div>
-
     <div class="toast-container" id="toast"></div>
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-spinner"></div>
@@ -229,20 +225,32 @@
             <div class="header-top">
                 <div class="header-left">
                     <button class="hamburger" id="menuToggle" aria-label="Open menu">
-                        <i class="fas fa-bars"></i>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
                 </div>
                 <div class="header-center">
-                    <div class="brand-logo-placeholder">
-                        <img src="logo.png" alt="Sweet & Sour Logo" id="brandLogo" onerror="this.style.display='none'" />
-                    </div>
+                    <a class="brand-logo-placeholder" href="index.html" aria-label="Sweet &amp; Sour home">
+                        <img src="logo.png" alt="Sweet &amp; Sour Logo" id="brandLogo" onerror="this.style.display='none'" />
+                    </a>
                 </div>
                 <div class="header-right">
-                    <a href="account.html" class="icon-wrap account-icon" id="profileIcon" aria-label="Profile">
+                    <button type="button" class="ss-icon-btn" id="ssSearchToggle" aria-label="Open search" aria-expanded="false" aria-controls="ssSearchPanel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+                    </button>
+                    <a href="account.html" class="icon-wrap account-icon" id="profileIcon" aria-label="Account">
                         <div class="profile-avatar" id="profileAvatar">
-                            <div class="avatar-initial" id="avatarInitial">U</div>
+                            <div class="avatar-initial" id="avatarInitial"></div>
                         </div>
                     </a>
+                </div>
+            </div>
+            <div class="ss-search-panel" id="ssSearchPanel"><div class="ss-search-clip">
+            <div class="search-bar-desktop">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search products, categories or SKU..." autocomplete="off" aria-label="Search products" />
+                    <button class="search-btn" id="searchBtn" aria-label="Search"><i class="fas fa-arrow-right"></i></button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
                 </div>
             </div>
             <div class="search-bar-mobile">
@@ -253,6 +261,7 @@
                     <div class="search-suggestions" id="searchSuggestionsMobile"></div>
                 </div>
             </div>
+            </div></div>
         </div>
     </header>
 
@@ -288,75 +297,56 @@
             </div>
         </section>
 
-        <section class="category-section reveal-section reveal-delay-2">
+        <section class="category-section reveal-section reveal-delay-2" data-ss-block="categories">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title"><i class="fas fa-th-large"></i> Shop by Category</h2>
+                    <h2 class="section-title"><span class="ss-title-text">SHOP BY CATEGORY</span></h2>
                     <a href="categories.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
                 </div>
-                <div class="category-slider-wrapper" id="categorySliderWrapper">
-                    <div class="category-slider" id="categorySlider"></div>
+                <div class="ss-cat-wrap" id="categorySliderWrapper">
+                    <div class="ss-cat-row" id="categorySlider" role="group" aria-label="Product categories" tabindex="0"></div>
                 </div>
             </div>
         </section>
 
-        <section class="products-section reveal-section reveal-delay-3">
-            <div class="container">
-                <div class="section-header">
-                    <h2 class="section-title"><i class="fas fa-fire"></i> Featured Products</h2>
-                    <a href="products.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
-                </div>
+        <div id="ssSections">
+            <section class="ss-sec" data-sec="bestSellers" hidden><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-fire"></i> <span class="ss-title-text">Best Sellers</span></h2></div><div class="ss-grid" id="grid-bestSellers"></div></div></section>
+            <section class="ss-sec" data-sec="newArrivals" hidden><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-bolt"></i> <span class="ss-title-text">New Arrivals</span></h2></div><div class="ss-grid" id="grid-newArrivals"></div></div></section>
+            <section class="ss-sec" data-sec="offers" hidden><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-percent"></i> <span class="ss-title-text">Special Discounts</span></h2></div><div class="ss-grid" id="grid-offers"></div></div></section>
+            <section class="ss-sec products-section" data-sec="allProducts"><div class="container">
+                <div class="section-header"><h2 class="section-title"><i class="fas fa-store"></i> <span class="ss-title-text">All Products</span></h2><a href="products.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a></div>
                 <div class="product-grid" id="productGrid">
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
                 </div>
-                <div class="load-more-container">
-                    <button class="load-more-btn" id="loadMoreBtn" style="display:none;">Load More</button>
+            </div></section>
+            <section class="ss-sec" data-sec="featured" hidden><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-star"></i> <span class="ss-title-text">Featured Products</span></h2></div><div class="ss-grid" id="grid-featured"></div></div></section>
+            <section class="ss-sec" data-sec="trust"><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-shield-alt"></i> <span class="ss-title-text">Why Choose Us</span></h2></div>
+                <div class="ss-trust">
+                    <div class="feature-card"><i class="fas fa-check-circle"></i><h4>100% Authentic</h4><p>Genuine products from trusted sources</p></div>
+                    <div class="feature-card"><i class="fas fa-calendar-alt"></i><h4>365 Days Open</h4><p>Available all year round</p></div>
+                    <div class="feature-card"><i class="fas fa-truck"></i><h4>Fast Delivery</h4><p>Quick and reliable shipping</p></div>
+                    <div class="feature-card"><i class="fas fa-medal"></i><h4>Premium Quality</h4><p>Best quality products guaranteed</p></div>
+                </div></div></section>
+            <section class="ss-sec" data-sec="wholesale"><div class="container"><div class="ss-wholesale"><div><h3 class="ss-title-text">Wholesale &amp; Retail</h3><p>Buying for a shop, an event or gifting? Message us for bulk and wholesale enquiries.</p></div><a id="wholesaleWa" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Enquire on WhatsApp</a></div></div></section>
+            <section class="ss-sec" data-sec="reviews" hidden data-empty="1"><div class="container"><div class="section-header"><h2 class="section-title"><i class="fas fa-comment-dots"></i> <span class="ss-title-text">Customer Reviews</span></h2></div><div class="ss-reviews" id="ssReviews"></div></div></section>
+            <section class="ss-sec" data-sec="store"><div class="container">
+                <div class="store-card">
+                    <div class="store-info">
+                        <h3><i class="fas fa-store-alt" style="color:var(--primary-blue);"></i> Bhagal Talav Main Road</h3>
+                        <p><i class="fas fa-location-dot" style="color:var(--primary-blue);"></i> City Masala Exit, Surat</p>
+                        <p><i class="fas fa-clock" style="color:var(--accent-orange);"></i> 10:00 AM – 10:00 PM · 365 days</p>
+                        <p><i class="fas fa-phone" style="color:var(--brand-green);"></i> 76982 42215</p>
+                        <a href="https://wa.me/917698242215" target="_blank" class="btn-primary"><i class="fab fa-whatsapp"></i> Order via WhatsApp</a>
+                    </div>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Bhagal%20Talav%20Main%20Road%2C%20City%20Masala%20Exit%2C%20Surat&t=&z=15&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
                 </div>
-            </div>
-        </section>
-
-        <section class="container reveal-section reveal-delay-1">
-            <div class="features-grid">
-                <div class="feature-card">
-                    <i class="fas fa-check-circle"></i>
-                    <h4>100% Authentic</h4>
-                    <p>Genuine products from trusted sources</p>
-                </div>
-                <div class="feature-card">
-                    <i class="fas fa-calendar-alt"></i>
-                    <h4>365 Days Open</h4>
-                    <p>Available all year round</p>
-                </div>
-                <div class="feature-card">
-                    <i class="fas fa-truck"></i>
-                    <h4>Fast Delivery</h4>
-                    <p>Quick and reliable shipping</p>
-                </div>
-                <div class="feature-card">
-                    <i class="fas fa-medal"></i>
-                    <h4>Premium Quality</h4>
-                    <p>Best quality products guaranteed</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="container reveal-section reveal-delay-2">
-            <div class="store-card">
-                <div class="store-info">
-                    <h3><i class="fas fa-store-alt" style="color:var(--primary-blue);"></i> Bhagal Talavv Main Road</h3>
-                    <p><i class="fas fa-location-dot" style="color:var(--primary-blue);"></i> City Masala Exit, Surat</p>
-                    <p><i class="fas fa-clock" style="color:var(--accent-orange);"></i> 10:00 AM – 10:00 PM · 365 days</p>
-                    <p><i class="fas fa-phone" style="color:var(--brand-green);"></i> 76982 42215</p>
-                    <a href="https://wa.me/917698242215" target="_blank" class="btn-primary"><i class="fab fa-whatsapp"></i> Order via WhatsApp</a>
-                </div>
-                <div class="map-container">
-                    <iframe src="https://maps.google.com/maps?q=Bhagal%20Talav%20Main%20Road%2C%20City%20Masala%20Exit%2C%20Surat&t=&z=15&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-            </div>
-        </section>
+            </div></section>
+        </div>
     </main>
 
     <div class="quantity-modal-overlay" id="quantityModal">
@@ -387,43 +377,7 @@
         </div>
     </div>
 
-    <footer class="footer" id="mainFooter">
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <h4>
-                        <span class="brand-sweet">Sweet</span>
-                        <span class="brand-and">&amp;</span>
-                        <span class="brand-sour">Sour</span>
-                    </h4>
-                    <p>Authentic khattu kharu since 1998</p>
-                    <div class="social-links">
-                        <a href="https://wa.me/917698242215" target="_blank" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                    </div>
-                </div>
-                <div class="footer-links">
-                    <h5>Quick Links</h5>
-                    <a href="index.html">Home</a>
-                    <a href="categories.html">Categories</a>
-                    <a href="products.html">Products</a>
-                    <a href="contact.html">Contact</a>
-                </div>
-                <div class="footer-links">
-                    <h5>Account</h5>
-                    <a href="account.html">My Account</a>
-                    <a href="orders.html">My Orders</a>
-                    <a href="wishlist.html">Wishlist</a>
-                    <a href="cart.html">Cart</a>
-                </div>
-                <div class="footer-links">
-                    <h5>Support</h5>
-                    <a href="contact.html">Contact Us</a>
-                    <a href="tel:7698242215">Call: 76982 42215</a>
-                </div>
-            </div>
-            <div class="copyright">&copy; 2026 Sweet &amp; Sour · All rights reserved.</div>
-        </div>
-    </footer>
+    
 
     <nav class="bottom-nav" id="bottomNav">
         <a href="index.html" class="bottom-nav-item active">
@@ -463,10 +417,6 @@
                 var loadingOverlay = document.getElementById('loadingOverlay');
                 if (loadingOverlay) loadingOverlay.classList.remove('show');
             }
-            window.__entryOverlayWatchdog = setTimeout(hideEntryOverlay, 3500);
-            window.addEventListener('load', function () {
-                setTimeout(hideEntryOverlay, 2500);
-            });
             window.addEventListener('error', function (e) {
                 console.error('❌ Global error:', e.message || e);
                 hideEntryOverlay();
@@ -499,8 +449,11 @@
             searchProducts,
             getProductUrl,
             getCategoryUrl,
-            getBaseUrl
+            getBaseUrl,
+            getDocs, limit
         } from './firebase-config.js';
+        import { createHero, createCategoryRow, renderCards, applySections, esc } from './home-ui.js';
+        import { normalizeConfig, applyConfig, watchPublished, cachedConfig } from './storefront-config.js';
 
         const entryOverlay = document.getElementById('entryOverlay');
         const loadingOverlay = document.getElementById('loadingOverlay');
@@ -578,8 +531,8 @@
         function updateProfileAvatar() {
             if (!avatarInitial || !profileIcon) return;
             if (!currentUser) {
-                avatarInitial.textContent = 'U';
                 avatarInitial.className = 'avatar-initial';
+                avatarInitial.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-3.6 4.2-5.5 8-5.5s6.8 1.9 8 5.5"/></svg>';
                 profileIcon.href = 'login.html';
                 return;
             }
@@ -663,229 +616,29 @@
             });
         }
 
-        /* ===== HERO CAROUSEL - SEAMLESS INFINITE LOOP ===== */
-        const HERO_AUTOPLAY_MS = 3000;
-        const HERO_TRANSITION_MS = 900;
-        const HERO_SWIPE_THRESHOLD = 50;
-        const HERO_SWIPE_MAX_VERTICAL = 60;
-
+        /* ===== HERO: fade slider (home-ui.js) ===== */
         const DEFAULT_HERO_SLIDES = [
-            { title: 'Tangy <span class="hl-orange">Khattu Kharu</span> Collection', subtitle: 'Authentic Gujarati flavours, made fresh', description: 'Handpicked, traditional recipes delivered straight to your doorstep.', eyebrow: 'Best Seller', cta: 'SHOP NOW', link: 'products.html', image: '', bg: 'linear-gradient(135deg, #0F4C81 0%, #1A8CFF 55%, #FF7A00 130%)' },
-            { title: 'Dried Fruits <span class="hl-green">&amp; Berries</span>', subtitle: 'Naturally sweet. Zero compromise.', description: 'Premium sourced dried fruits and berries — perfect for guilt-free snacking.', eyebrow: 'Fresh Arrivals', cta: 'EXPLORE NOW', link: 'products.html', image: '', bg: 'linear-gradient(135deg, #064E3B 0%, #2ECC71 60%, #FF7A00 130%)' },
-            { title: 'Imported <span class="hl-blue">Chocolates</span>', subtitle: 'Indulge in premium taste', description: 'Belgian truffles, dark bars and handcrafted bites — curated for chocolate lovers.', eyebrow: 'Premium Picks', cta: 'VIEW COLLECTION', link: 'products.html', image: '', bg: 'linear-gradient(135deg, #1A1A2E 0%, #1A8CFF 70%, #FF7A00 140%)' },
-            { title: 'Seasonal <span class="hl-orange">Specialities</span>', subtitle: 'Celebrate every season with us', description: 'Festive gift boxes and seasonal hampers crafted for every occasion.', eyebrow: 'Limited Edition', cta: 'DISCOVER MORE', link: 'products.html', image: '', bg: 'linear-gradient(135deg, #7C2D12 0%, #FF7A00 55%, #1A8CFF 140%)' }
+            { title: 'Tangy Khattu Kharu Collection', description: 'Authentic Gujarati flavours, made fresh.', cta: 'SHOP NOW', link: 'products.html', bg: 'linear-gradient(135deg, #0F4C81 0%, #1A8CFF 55%, #FF7A00 130%)' },
+            { title: 'Dried Fruits & Berries', description: 'Naturally sweet. Zero compromise.', cta: 'EXPLORE NOW', link: 'products.html', bg: 'linear-gradient(135deg, #064E3B 0%, #2ECC71 60%, #FF7A00 130%)' }
         ];
-
-        let heroRealSlidesCount = 0;
-        let heroVisualIndex = 0;
-        let heroAutoplayTimer = null;
-        let heroIsDragging = false;
-        let heroIsAnimating = false;
-        let heroPointerStartX = 0;
-        let heroPointerStartY = 0;
-        let heroPointerDeltaX = 0;
-        let heroActivePointerId = null;
-        let heroReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        function buildHeroSlideHTML(slide, index, isClone = false) {
-            const bgStyle = slide.image
-                ? `background-image: url('${slide.image}'); background-size: contain; background-color: #f0f4f8;`
-                : `background: ${slide.bg || 'linear-gradient(135deg, #1A8CFF, #2ECC71)'};`;
-            const eyebrow = slide.eyebrow ? `<span class="hero-eyebrow"><i class="fas fa-bolt"></i> ${slide.eyebrow}</span>` : '';
-            const subtitle = slide.subtitle ? `<p class="hero-subtitle">${slide.subtitle}</p>` : '';
-            const description = slide.description ? `<p class="hero-desc">${slide.description}</p>` : '';
-            const cta = slide.cta ? `<a class="hero-cta" href="${slide.link || 'products.html'}" aria-label="${slide.cta}">${slide.cta} <i class="fas fa-arrow-right"></i></a>` : '';
-            const cloneClass = isClone ? ' hero-slide-clone' : '';
-            return `<div class="hero-slide${cloneClass}" data-hero-index="${index}" style="${bgStyle}"><div class="hero-content">${eyebrow}<h3>${slide.title || ''}</h3>${subtitle}${description}${cta}</div></div>`;
-        }
-
+        const hero = createHero(heroCarousel, heroTrack);
         function normalizeBannerToSlide(b) {
             return {
-                title: b.title || 'Sweet & Sour',
-                subtitle: b.subtitle || '',
-                description: b.description || b.desc || '',
-                eyebrow: b.eyebrow || b.tag || '',
-                cta: b.cta || 'SHOP NOW',
-                link: b.link || 'products.html',
-                image: b.image || '',
-                bg: b.bg || 'linear-gradient(135deg, #1A8CFF, #2ECC71)'
+                id: b.id, title: b.title || '', description: b.description || b.desc || b.subtitle || '',
+                cta: b.cta || '', link: b.link || 'products.html', image: b.image || '', bg: b.bg || '',
+                textPos: b.textPos || '', textAlign: b.textAlign || '', titleSize: b.titleSize || 0,
+                textColor: b.textColor || '', fit: b.fit || '', position: b.position || ''
             };
         }
-
         function renderHero() {
-            if (!heroTrack) return;
-            const slides = (allBanners && allBanners.length > 0) ? allBanners.map(normalizeBannerToSlide) : DEFAULT_HERO_SLIDES.slice();
-            heroRealSlidesCount = slides.length;
-            heroVisualIndex = 0;
-
-            if (slides.length <= 1) {
-                const realHTML = slides.map((s, i) => buildHeroSlideHTML(s, i)).join('');
-                heroTrack.innerHTML = realHTML;
-                setHeroActiveText(0);
-                heroTrack.style.transition = 'none';
-                heroTrack.style.transform = 'translate3d(0, 0, 0)';
-                return;
-            }
-
-            const firstClone = buildHeroSlideHTML(slides[0], 0, true);
-            const realHTML = slides.map((s, i) => buildHeroSlideHTML(s, i)).join('');
-            const lastClone = buildHeroSlideHTML(slides[slides.length - 1], slides.length - 1, true);
-            heroTrack.innerHTML = firstClone + realHTML + lastClone;
-
-            heroTrack.style.transition = 'none';
-            heroTrack.style.transform = `translate3d(-100%, 0, 0)`;
-            heroVisualIndex = 1;
-
-            setTimeout(() => {
-                setHeroActiveText(1);
-            }, 50);
-
-            startHeroAutoplay();
+            let list = (allBanners && allBanners.length > 0) ? allBanners.map(normalizeBannerToSlide) : DEFAULT_HERO_SLIDES.slice();
+            const firstId = cfg.banner && cfg.banner.firstId;
+            const fi = firstId ? list.findIndex(x => x.id === firstId) : -1;
+            if (fi > 0) list = list.slice(fi).concat(list.slice(0, fi));      // admin-chosen first banner
+            hero.build(list, cfg.banner || {});
         }
+        function stopHeroAutoplay() { hero.stop(); }
 
-        function setHeroActiveText(visualIndex) {
-            const slides = heroTrack.querySelectorAll('.hero-slide');
-            slides.forEach((el, i) => { el.classList.toggle('is-active', i === visualIndex); });
-        }
-
-        function setHeroTransform(visualIndex, animate) {
-            if (!heroTrack) return;
-            heroTrack.style.transition = (animate && !heroReducedMotion) ? `transform ${HERO_TRANSITION_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` : 'none';
-            heroTrack.style.transform = `translate3d(-${visualIndex * 100}%, 0, 0)`;
-        }
-
-        function goForwardHero() {
-            if (heroRealSlidesCount <= 1) return;
-            if (heroIsAnimating) return;
-            heroIsAnimating = true;
-            const nextVisual = heroVisualIndex + 1;
-            setHeroActiveText(nextVisual);
-            setHeroTransform(nextVisual, true);
-            heroVisualIndex = nextVisual;
-
-            const onEnd = () => {
-                heroTrack.removeEventListener('transitionend', onEnd);
-                if (heroVisualIndex >= heroRealSlidesCount + 1) {
-                    heroTrack.style.transition = 'none';
-                    heroTrack.style.transform = `translate3d(-100%, 0, 0)`;
-                    heroVisualIndex = 1;
-                    setHeroActiveText(1);
-                }
-                heroIsAnimating = false;
-            };
-            if (heroReducedMotion) { onEnd(); }
-            else {
-                heroTrack.addEventListener('transitionend', onEnd, { once: true });
-                setTimeout(() => { if (heroIsAnimating) { heroTrack.removeEventListener('transitionend', onEnd); onEnd(); } }, HERO_TRANSITION_MS + 200);
-            }
-        }
-
-        function goBackHero() {
-            if (heroRealSlidesCount <= 1) return;
-            if (heroIsAnimating) return;
-            heroIsAnimating = true;
-
-            if (heroVisualIndex <= 1) {
-                heroTrack.style.transition = 'none';
-                heroTrack.style.transform = `translate3d(-${heroRealSlidesCount}00%, 0, 0)`;
-                heroVisualIndex = heroRealSlidesCount;
-                void heroTrack.offsetWidth;
-            }
-
-            const prevVisual = heroVisualIndex - 1;
-            setHeroActiveText(prevVisual);
-            setHeroTransform(prevVisual, true);
-            heroVisualIndex = prevVisual;
-
-            const onEnd = () => {
-                heroTrack.removeEventListener('transitionend', onEnd);
-                heroIsAnimating = false;
-            };
-            if (heroReducedMotion) { onEnd(); }
-            else {
-                heroTrack.addEventListener('transitionend', onEnd, { once: true });
-                setTimeout(() => { if (heroIsAnimating) { heroTrack.removeEventListener('transitionend', onEnd); onEnd(); } }, HERO_TRANSITION_MS + 200);
-            }
-        }
-
-        function startHeroAutoplay() {
-            stopHeroAutoplay();
-            if (heroReducedMotion) return;
-            if (heroRealSlidesCount <= 1) return;
-            heroAutoplayTimer = setInterval(() => {
-                if (heroIsDragging || heroIsAnimating) return;
-                goForwardHero();
-            }, HERO_AUTOPLAY_MS);
-        }
-
-        function stopHeroAutoplay() { if (heroAutoplayTimer) { clearInterval(heroAutoplayTimer); heroAutoplayTimer = null; } }
-        function resetHeroAutoplay() { startHeroAutoplay(); }
-
-        function onHeroPointerDown(e) {
-            if (heroIsAnimating) return;
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            heroIsDragging = true;
-            heroActivePointerId = e.pointerId;
-            heroPointerStartX = e.clientX;
-            heroPointerStartY = e.clientY;
-            heroPointerDeltaX = 0;
-            if (heroCarousel) heroCarousel.classList.add('dragging');
-            stopHeroAutoplay();
-            if (heroTrack) {
-                heroTrack.style.transition = 'none';
-            }
-            try { heroCarousel.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-
-        function onHeroPointerMove(e) {
-            if (!heroIsDragging || e.pointerId !== heroActivePointerId) return;
-            const dx = e.clientX - heroPointerStartX;
-            const dy = e.clientY - heroPointerStartY;
-            if (Math.abs(dy) > HERO_SWIPE_MAX_VERTICAL && Math.abs(dy) > Math.abs(dx)) { endHeroDrag(true); return; }
-            heroPointerDeltaX = dx;
-            const basePercent = -heroVisualIndex * 100;
-            if (heroTrack) { heroTrack.style.transform = `translate3d(calc(${basePercent}% + ${dx}px), 0, 0)`; }
-            e.preventDefault();
-        }
-
-        function onHeroPointerUp(e) {
-            if (!heroIsDragging || e.pointerId !== heroActivePointerId) return;
-            endHeroDrag(false);
-        }
-
-        function endHeroDrag(cancelled) {
-            if (!heroIsDragging) return;
-            heroIsDragging = false;
-            if (heroCarousel) heroCarousel.classList.remove('dragging');
-            try { if (heroActivePointerId != null) heroCarousel.releasePointerCapture(heroActivePointerId); } catch (_) {}
-            heroActivePointerId = null;
-            const dx = heroPointerDeltaX;
-            heroPointerDeltaX = 0;
-            if (cancelled) { setHeroTransform(heroVisualIndex, true); resetHeroAutoplay(); return; }
-            if (Math.abs(dx) > HERO_SWIPE_THRESHOLD) {
-                if (dx < 0) goForwardHero(); else goBackHero();
-            } else { setHeroTransform(heroVisualIndex, true); }
-            resetHeroAutoplay();
-        }
-
-        function attachHeroPointerHandlers() {
-            if (!heroCarousel) return;
-            heroCarousel.addEventListener('pointerdown', onHeroPointerDown);
-            heroCarousel.addEventListener('pointermove', onHeroPointerMove);
-            heroCarousel.addEventListener('pointerup', onHeroPointerUp);
-            heroCarousel.addEventListener('pointercancel', onHeroPointerUp);
-            heroCarousel.addEventListener('dragstart', (e) => e.preventDefault());
-            heroCarousel.setAttribute('tabindex', '0');
-            heroCarousel.addEventListener('keydown', (e) => {
-                if (e.key === 'ArrowRight') { goForwardHero(); resetHeroAutoplay(); }
-                else if (e.key === 'ArrowLeft') { goBackHero(); resetHeroAutoplay(); }
-            });
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) { stopHeroAutoplay(); } else { startHeroAutoplay(); }
-            });
-        }
-
-        attachHeroPointerHandlers();
 
         /* ===== SEARCH ===== */
         function searchProductsLocal(queryText) {
@@ -962,44 +715,22 @@
             }
         }
 
-        /* ===== CATEGORIES ===== */
-        let selectedCategoryId = null;
+        /* ===== STOREFRONT CONFIG (themes + sections) ===== */
+        let cfg = normalizeConfig(cachedConfig());
+        const isEditorFrame = location.search.includes('ssEditor=1');
+        function applyAll() { cfg = applyConfig(cfg); renderHero(); renderAllSections(); }
+        watchPublished(d => { if (isEditorFrame) return; cfg = normalizeConfig(d); applyAll(); });
+        window.addEventListener('message', ev => {            // live preview from admin Store Editor (same origin only)
+            if (!isEditorFrame || ev.origin !== location.origin) return;
+            if (ev.data && ev.data.type === 'ss-preview' && ev.data.config) { cfg = normalizeConfig(ev.data.config); applyAll(); }
+        });
 
+        /* ===== CATEGORIES (circular, draggable) ===== */
+        let selectedCategoryId = 'all';
+        const catRow = createCategoryRow(categorySlider, id => { selectedCategoryId = id; currentFilterCategoryId = id === 'all' ? null : id; renderAllSections(); });
         function renderCategories() {
             if (!categorySlider) return;
-            if (allCategories.length === 0) {
-                categorySlider.innerHTML = `<div class="category-capsule" style="cursor:default;opacity:0.6;">No categories available</div>`;
-                return;
-            }
-            categorySlider.innerHTML = '';
-            allCategories.forEach(cat => {
-                const capsule = document.createElement('div');
-                capsule.className = 'category-capsule';
-                if (selectedCategoryId === cat.id) capsule.classList.add('active');
-                capsule.dataset.category = cat.id;
-                const iconClass = cat.icon || 'fa-tag';
-                capsule.innerHTML = `<i class="fas ${iconClass}"></i> ${cat.name}`;
-                capsule.addEventListener('click', () => toggleCategory(cat.id));
-                categorySlider.appendChild(capsule);
-            });
-        }
-
-        function toggleCategory(categoryId) {
-            if (selectedCategoryId === categoryId) {
-                selectedCategoryId = null;
-                document.querySelectorAll('.category-capsule').forEach(el => el.classList.remove('active'));
-                currentFilterCategoryId = null;
-                displayLimit = PAGE_SIZE;
-                renderFilteredProducts();
-                return;
-            }
-            selectedCategoryId = categoryId;
-            currentFilterCategoryId = categoryId;
-            document.querySelectorAll('.category-capsule').forEach(el => {
-                el.classList.toggle('active', el.dataset.category === categoryId);
-            });
-            displayLimit = PAGE_SIZE;
-            renderFilteredProducts();
+            catRow.render(allCategories.filter(c => c.hideOnHome !== true), 'logo.png');
         }
 
         /* ===== PRODUCTS ===== */
@@ -1015,92 +746,80 @@
             }
             return products;
         }
-
-        function renderFilteredProducts() {
-            if (!productGrid) return;
-            const products = getFilteredProducts();
-            const displayProducts = products.slice(0, displayLimit);
-            if (displayProducts.length === 0) {
-                productGrid.innerHTML = `<div class="no-products-msg" style="grid-column:1/-1;text-align:center;padding:2rem;"><i class="fas fa-box-open" style="font-size:3rem;color:var(--gray-300);margin-bottom:0.5rem;"></i><h4 style="font-weight:700;">No products found</h4><p style="color:var(--gray-500);font-size:0.85rem;">Try selecting a different category.</p></div>`;
-                if (loadMoreBtn) loadMoreBtn.style.display = 'none';
-                return;
-            }
-            renderProductCards(displayProducts);
-            if (loadMoreBtn) {
-                if (products.length > displayLimit) {
-                    loadMoreBtn.style.display = 'inline-block';
-                    loadMoreBtn.textContent = `Load More (${displayProducts.length}/${products.length})`;
-                } else { loadMoreBtn.style.display = 'none'; }
-            }
+        const byOrder = (a, b) => (a.displayOrder ?? 1e9) - (b.displayOrder ?? 1e9);
+        function sectionProducts(sec) {
+            let list;
+            if (sec.productIds && sec.productIds.length) list = sec.productIds.map(id => allProducts.find(p => p.id === id)).filter(Boolean);
+            else if (sec.id === 'bestSellers') list = allProducts.filter(p => p.bestSeller === true);
+            else if (sec.id === 'newArrivals') list = allProducts.filter(p => p.newArrival === true);
+            else if (sec.id === 'featured') list = allProducts.filter(p => p.featured === true);
+            else if (sec.id === 'offers') list = allProducts.filter(p => p.oldPrice && p.oldPrice > p.price);
+            else list = [];
+            if (!(sec.productIds && sec.productIds.length)) list = list.slice().sort(byOrder);
+            return sec.limit > 0 ? list.slice(0, sec.limit) : list.slice(0, 8);
         }
-
-        function renderProductCards(products) {
-            if (!productGrid) return;
-            productGrid.innerHTML = '';
-            products.forEach((product) => {
-                const card = document.createElement('div');
-                card.className = 'product-card';
-                card.dataset.id = product.id || '';
-                const discount = product.oldPrice && product.oldPrice > product.price ?
-                    Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
-                const imageUrl = product.thumbnail || (product.images && product.images[0] && product.images[0].url) || 'placeholder-product.svg';
-                const inWishlist = isInWishlist(product.id);
-                const rating = product.rating || 0;
-                const sku = product.sku || product.SKU || product.productSku || '';
-                card.innerHTML = `
-                    ${discount > 0 ? `<span class="discount-badge">${discount}% OFF</span>` : ''}
-                    <div class="card-top-actions">
-                        <button class="wishlist-btn ${inWishlist ? 'active' : ''}" data-id="${product.id}" aria-label="Wishlist"><i class="${inWishlist ? 'fas' : 'far'} fa-heart"></i></button>
-                        <button class="cart-btn" data-id="${product.id}" aria-label="Add to Cart"><i class="fas fa-shopping-bag"></i></button>
-                    </div>
-                    <div class="product-img"><img src="${optImg(imageUrl,400)}" alt="${product.name}" width="300" height="300" loading="lazy" decoding="async" onerror="imgErr(this,'${imageUrl}')" /></div>
-                    <div class="prod-name">${product.name}</div>
-                    <div class="prod-category">${product.categoryName || 'Product'}${sku ? ' · ' + sku : ''}</div>
-                    <div class="prod-rating">${rating > 0 ? renderStars(rating) : '☆☆☆☆☆'}</div>
-                    <div><span class="prod-price">₹${product.price}</span>${product.oldPrice && product.oldPrice > product.price ? `<span class="prod-oldprice">₹${product.oldPrice}</span>` : ''}</div>
-                `;
-                card.addEventListener('click', function(e) {
-                    if (e.target.closest('button')) return;
-                    if (product.id) window.location.href = `product.html?id=${product.id}`;
-                });
-                const wishlistBtn = card.querySelector('.wishlist-btn');
-                if (wishlistBtn) {
-                    wishlistBtn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        const id = this.dataset.id;
-                        if (!id) return;
-                        const wishlist = getWishlist();
-                        const idx = wishlist.indexOf(id);
-                        if (idx > -1) {
-                            wishlist.splice(idx, 1);
-                            this.classList.remove('active');
-                            this.innerHTML = '<i class="far fa-heart"></i>';
-                            showToast('Removed from wishlist', 'success');
-                        } else {
-                            wishlist.push(id);
-                            this.classList.add('active');
-                            this.innerHTML = '<i class="fas fa-heart"></i>';
-                            showToast('Added to wishlist', 'success');
-                        }
-                        saveWishlist(wishlist);
-                        updateBadges();
-                    });
+        const cardCtx = () => ({
+            cfg, isInWishlist,
+            onWishlist(id, btn) {
+                if (!id) return; const w = getWishlist(), i = w.indexOf(id);
+                if (i > -1) { w.splice(i, 1); btn.classList.remove('active'); btn.innerHTML = '<i class="far fa-heart"></i>'; showToast('Removed from wishlist', 'success'); }
+                else { w.push(id); btn.classList.add('active'); btn.innerHTML = '<i class="fas fa-heart"></i>'; showToast('Added to wishlist', 'success'); }
+                saveWishlist(w); updateBadges();
+            },
+            onAdd(product, btn) {
+                if (!currentUser) { showToast('Please login to add items to cart', 'error'); return; }
+                btn.classList.add('loading'); setTimeout(() => btn.classList.remove('loading'), 350);
+                openQuantityModal(product);
+            }
+        });
+        function renderAllSections() {
+            const root = document.getElementById('ssSections'); if (!root) return;
+            cfg.sections.forEach(sec => {
+                const el = root.querySelector(`[data-sec="${sec.id}"]`); if (!el) return;
+                if (['bestSellers', 'newArrivals', 'offers', 'featured'].includes(sec.id)) {
+                    const list = sectionProducts(sec);
+                    el.dataset.empty = list.length ? '0' : '1';
+                    if (sec.enabled !== false && list.length) renderCards(document.getElementById('grid-' + sec.id), list, cardCtx());
+                } else if (sec.id === 'allProducts') {
+                    let list = getFilteredProducts().slice().sort(byOrder);
+                    if (sec.limit > 0) list = list.slice(0, sec.limit);
+                    if (!isLoading || allProducts.length) renderCards(productGrid, list, { ...cardCtx(), emptyText: 'No products found. Try another category.' });
                 }
-                const cartBtn = card.querySelector('.cart-btn');
-                if (cartBtn) {
-                    cartBtn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        const id = this.dataset.id;
-                        const productData = allProducts.find(p => p.id === id);
-                        if (productData) {
-                            if (!currentUser) { showToast('Please login to add items to cart', 'error'); return; }
-                            openQuantityModal(productData);
-                        }
-                    });
-                }
-                productGrid.appendChild(card);
             });
+            applySections(cfg, root);
         }
+        function renderFilteredProducts() { renderAllSections(); }
+        function renderProductCards() { renderAllSections(); }
+
+        /* ===== REVIEWS (one-time read, approved only) ===== */
+        async function loadReviews() {
+            try {
+                const snap = await getDocs(query(collection(db, 'reviews'), where('status', '==', 'approved'), limit(6)));
+                const box = document.getElementById('ssReviews'), sec = document.querySelector('[data-sec="reviews"]');
+                const items = snap.docs.map(d => d.data()).filter(r => r.text && r.rating);
+                if (!box || !sec) return;
+                sec.dataset.empty = items.length ? '0' : '1';
+                box.innerHTML = items.map(r => `<div class="ss-review"><div class="stars">${'★'.repeat(Math.max(0, Math.min(5, r.rating | 0)))}${'☆'.repeat(5 - Math.max(0, Math.min(5, r.rating | 0)))}</div><p>${esc((r.text || '').slice(0, 220))}</p><small>${esc(r.userName || 'Customer')}</small></div>`).join('');
+                applySections(cfg, document.getElementById('ssSections'));
+            } catch (e) { console.warn('Reviews not loaded:', e.code || e.message); }
+        }
+        const wa = document.getElementById('wholesaleWa');
+        if (wa) wa.href = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent('Hi Sweet & Sour, I would like to enquire about wholesale orders.')}`;
+
+        /* ===== SEARCH PANEL TOGGLE ===== */
+        (function () {
+            const btn = document.getElementById('ssSearchToggle'), panel = document.getElementById('ssSearchPanel');
+            if (!btn || !panel) return;
+            const input = () => document.getElementById(window.matchMedia('(min-width:640px)').matches ? 'searchInput' : 'searchInputMobile');
+            function setOpen(open) {
+                panel.classList.toggle('open', open); panel.classList.remove('settled');
+                btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close search' : 'Open search');
+                if (open) setTimeout(() => { panel.classList.add('settled'); input()?.focus({ preventScroll: true }); }, 380);
+                else { document.querySelectorAll('.search-suggestions').forEach(x => x.classList.remove('show')); }
+            }
+            btn.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false); });
+        })();
 
         /* ===== QUANTITY MODAL ===== */
         const quantityModal = document.getElementById('quantityModal');
@@ -1146,6 +865,7 @@
         document.getElementById('qtyMinus')?.addEventListener('click', () => { if (currentQty > 1) { currentQty--; if (qtyNumber) qtyNumber.textContent = currentQty; } });
         document.getElementById('qtyPlus')?.addEventListener('click', () => { currentQty++; if (qtyNumber) qtyNumber.textContent = currentQty; });
         document.getElementById('qtyAddToCart')?.addEventListener('click', () => {
+            const qb = document.getElementById('qtyAddToCart'); qb.classList.add('ss-btn-loading'); setTimeout(() => qb.classList.remove('ss-btn-loading'), 300);
             if (!qtyProductId) return;
             const cart = getCart();
             const existing = cart.find(item => item.id === qtyProductId);
@@ -1169,7 +889,6 @@
         });
 
         /* ===== LOAD MORE ===== */
-        loadMoreBtn?.addEventListener('click', () => { displayLimit += PAGE_SIZE; renderFilteredProducts(); });
 
         /* ===== SIDEBAR ===== */
         const menuToggle = document.getElementById('menuToggle');
@@ -1242,7 +961,7 @@
 
         onAuthStateChanged(auth, async (user) => {
             await loadUserData(user);
-            if (isLoading) setTimeout(hideLoading, 1000);
+            if (isLoading) hideLoading();
         });
 
         /* ============================================================
@@ -1262,7 +981,8 @@
                             thumbnail: data.thumbnail || data.images?.[0]?.url || '',
                             oldPrice: data.oldPrice || data.salePrice || 0,
                             categoryName: data.categoryName || data.category || '',
-                            sku: data.sku || data.SKU || data.productSku || data.productSKU || ''
+                            sku: data.sku || data.SKU || data.productSku || data.productSKU || '',
+                            displayOrder: typeof data.displayOrder === 'number' ? data.displayOrder : undefined
                         });
                     });
                     displayLimit = PAGE_SIZE;
@@ -1339,7 +1059,9 @@
                             sortOrder: data.sortOrder || 0,
                             categoryId: data.categoryId || '',
                             productId: data.productId || '',
-                            action: data.action || 'link'
+                            action: data.action || 'link',
+                            textPos: data.textPos || '', textAlign: data.textAlign || '', titleSize: data.titleSize || 0,
+                            textColor: data.textColor || '', fit: data.fit || '', position: data.position || ''
                         });
                     });
                     allBanners.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
@@ -1413,9 +1135,9 @@
             setupSearch('searchInput', 'searchSuggestions');
             setupSearch('searchInputMobile', 'searchSuggestionsMobile');
 
-            if (heroTrack && heroTrack.children.length === 0) {
-                heroTrack.innerHTML = `<div class="hero-slide" style="background: var(--gray-100);"></div>`;
-            }
+            applyAll();
+            loadReviews();
+            if (isEditorFrame && window.parent !== window) window.parent.postMessage({ type: 'ss-ready' }, location.origin);
 
             setupListeners();
             setTimeout(setupScrollReveal, 500);
@@ -1426,7 +1148,7 @@
                     if (allProducts.length === 0) renderFilteredProducts();
                     if (allCategories.length === 0) renderCategories();
                 }
-                if (heroTrack && heroTrack.querySelectorAll('.hero-slide').length <= 1) {
+                if (heroTrack && heroTrack.querySelectorAll('.hero-slide').length < 1) {
                     renderHero();
                 }
             }, 8000);
@@ -1440,7 +1162,11 @@
         window.addEventListener('storage', updateBadges);
     </script>
 <a class="floating-whatsapp" href="https://wa.me/917698242215" target="_blank" rel="noopener noreferrer" aria-label="Chat with Sweet and Sour on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+<script type="module" src="presence.js"></script>
 <script src="floating-whatsapp.js" defer></script>
 <style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}.floating-whatsapp:hover{transform:translateY(-2px);color:#fff}</style>
-<div class="site-policy-links" style="text-align:center;padding:1rem;font-size:.85rem;"><a href="about.html">About Us</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-shipping-policy.html">Refund &amp; Shipping</a></div></body>
+
+<script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

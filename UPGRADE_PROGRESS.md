@@ -1,0 +1,14 @@
+# Upgrade Progress
+- [x] Extract and inventory original ZIP
+- [x] Preserve original ZIP backup
+- [x] Inspect existing Firebase, theme, Admin, banner and footer architecture
+- [x] Implement four supported themes
+- [x] Add synchronized HEX colour controls
+- [x] Add product-card colour and appearance settings
+- [x] Add banner focal-point/zoom editor and persistence
+- [x] Apply saved banner adjustments in homepage renderer
+- [x] Upgrade responsive footer branding
+- [x] Run JavaScript syntax checks
+- [x] Check HTML local asset references
+- [x] Create upgrade and deployment reports
+- [ ] Live Firebase, payment and browser interaction verification (requires external project access and a runnable browser test environment)

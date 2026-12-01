@@ -144,8 +144,8 @@ export function getCartTotal() {
         subtotal += price * qty;
         discount += Math.max(0, (oldPrice - price) * qty);
     });
-    const delivery = subtotal >= 499 ? 0 : 49;
-    return { subtotal, discount, delivery, total: subtotal - discount + delivery };
+    // No fixed delivery charge: it is shared on WhatsApp after the order is sent.
+    return { subtotal, discount, total: subtotal };
 }
 
 export function toggleWishlist(productId) {

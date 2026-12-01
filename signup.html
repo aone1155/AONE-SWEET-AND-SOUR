@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#183b5c">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sweet & Sour · Create Account</title>
@@ -9,6 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="auth.css" />
     <style>
         .auth-card .brand h2 span { color: var(--primary-blue); }
         .terms { font-size: 0.7rem; color: var(--gray-500); text-align: center; margin-top: 0.4rem; }
@@ -18,16 +26,24 @@
 <link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <script src="img-optimizer.js"></script>
 <style>.privacy-check{display:flex;align-items:flex-start;gap:8px;margin:0 0 1rem;font-size:.8rem;line-height:1.5;color:#555;cursor:pointer}.privacy-check input{margin-top:3px;width:17px;height:17px;flex-shrink:0;accent-color:#245;cursor:pointer}.privacy-check a{color:#245;text-decoration:underline}.privacy-check.error{color:#b91c1c}.privacy-check.error input{outline:2px solid #b91c1c;outline-offset:1px}</style>
+    <meta name="robots" content="noindex, nofollow">
+<script src="theme-boot.js"></script>
 </head>
 <body>
-    <div class="auth-page">
-        <div class="auth-card">
+    <div class="auth-page ss-auth-page">
+        <div class="auth-card ss-auth">
             <div class="brand">
-                <img src="logo.png" alt="Sweet & Sour" class="logo" onerror="this.style.display='none'" />
-                <h2>Sweet <span>&amp;</span> Sour</h2>
-                <p>Create your account</p>
+                <img src="logo.png" alt="Sweet &amp; Sour" class="logo" onerror="this.style.display='none'" />
+                <h1>Create your account</h1>
+                <p>Join Sweet &amp; Sour for faster checkout and order tracking</p>
             </div>
-
+            <div class="ss-welcome" id="newUserWelcome">Welcome! We couldn't find an account for this email, so let's set one up.</div>
+            <label class="privacy-check" id="privacyCheckWrap"><input type="checkbox" id="privacyCheck" /> <span>I have read and agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and consent to Sweet &amp; Sour using my details to process my account and orders.</span></label>
+            <div class="ss-social">
+                <button type="button" class="btn-google" id="googleSignupBtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" /> Continue with Google</button>
+                <button type="button" class="btn-apple" id="appleSignupBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.46 2.22-1.2 3.01-.8.86-2.1 1.52-3.16 1.44-.13-1.1.42-2.25 1.15-3 .82-.85 2.2-1.46 3.21-1.45zM20.5 17.1c-.55 1.27-.82 1.84-1.53 2.96-1 1.56-2.4 3.5-4.14 3.51-1.55.02-1.95-1-4.05-.99-2.1.01-2.54 1.01-4.09.99-1.74-.02-3.07-1.77-4.07-3.33C-.2 15.9-.5 10.8 1.9 8.1c1.1-1.24 2.78-2.2 4.4-2.2 1.64 0 2.67 1.01 4.03 1.01 1.32 0 2.12-1.01 4.02-1.01 1.43 0 2.95.78 4.05 2.13-3.56 1.95-2.98 7.03.1 9.07z"/></svg> Continue with Apple</button>
+            </div>
+            <div class="divider">or</div>
             <form id="signupForm" novalidate>
                 <div class="form-row">
                     <div class="form-group"><label for="firstName">First Name</label><input type="text" id="firstName" placeholder="John" required /></div>
@@ -45,23 +61,12 @@
                     <div class="password-hint" id="passwordHint">Use 6+ characters with letters and numbers</div>
                 </div>
                 <div class="form-group"><label for="confirmPassword">Confirm Password</label><input type="password" id="confirmPassword" placeholder="Confirm password" required /></div>
-                <label class="privacy-check" id="privacyCheckWrap"><input type="checkbox" id="privacyCheck" /> <span>I have read and agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and consent to Sweet &amp; Sour using my details to process my account and orders.</span></label>
                 <button type="submit" class="auth-btn" id="signupBtn">
                     <span class="spinner"></span>
-                    <span class="btn-text">Create Account</span>
+                    <span class="btn-text">Create account</span>
                 </button>
             </form>
-
-            <div class="divider">or continue with</div>
-
-            <button class="btn-google" id="googleSignupBtn">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-                Continue with Google
-            </button>
-
-            
-
-            <div class="auth-footer">Already have an account? <a href="login.html">Sign In</a></div>
+            <div class="auth-footer">Already have an account? <a href="login.html" id="toLogin">Log in</a></div>
         </div>
     </div>
 
@@ -79,7 +84,8 @@
 
     <script type="module">
         import { initializeApp } from 'firebase/app';
-        import { getAuth, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, updateProfile } from 'firebase/auth';
+        import { getAuth, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, updateProfile } from 'firebase/auth';
+        import { signInWithApple } from './auth-apple.js';
         import { getFirestore, doc, setDoc, getDoc, updateDoc, Timestamp } from 'firebase/firestore';
 
         const firebaseConfig = {
@@ -197,12 +203,13 @@
                     updatedAt: Timestamp.now()
                 });
                 showToast('Account created! Please complete your profile.', 'success');
-                setTimeout(() => { window.location.href = 'account-setup.html'; }, 800);
+                setTimeout(() => { window.location.href = 'account-setup.html'; }, 2000);
             } catch (error) {
                 let message = 'Signup failed. Please try again.';
-                if (error.code === 'auth/email-already-in-use') message = 'This email is already registered.';
+                if (error.code === 'auth/email-already-in-use') { message = 'This email is already registered. Please log in instead.'; document.getElementById('toLogin').href = 'login.html?email=' + encodeURIComponent(email); }
                 else if (error.code === 'auth/invalid-email') message = 'Invalid email address.';
                 else if (error.code === 'auth/weak-password') message = 'Password is too weak.';
+                else if (error.code === 'auth/network-request-failed') message = 'Network error. Please check your connection.';
                 showToast(message, 'error');
                 setLoading(false);
             }
@@ -233,7 +240,7 @@
                         updatedAt: Timestamp.now()
                     });
                     showToast('Google sign up successful! Please complete your profile.', 'success');
-                    setTimeout(() => { window.location.href = 'account-setup.html'; }, 800);
+                    setTimeout(() => { window.location.href = 'account-setup.html'; }, 2000);
                 } else {
                     const existingData = userDoc.data();
                     await updateDoc(userDocRef, {
@@ -243,15 +250,21 @@
                         updatedAt: Timestamp.now()
                     });
                     if (existingData.profileComplete !== true) {
-                        setTimeout(() => { window.location.href = 'account-setup.html'; }, 500);
+                        setTimeout(() => { window.location.href = 'account-setup.html'; }, 2000);
                     } else {
                         showToast('Welcome back!', 'success');
-                        setTimeout(() => { window.location.href = 'index.html'; }, 500);
+                        setTimeout(() => { window.location.href = 'index.html'; }, 2000);
                     }
                 }
             } catch (error) {
                 let message = 'Google sign up failed. Please try again.';
                 if (error.code === 'auth/popup-closed-by-user') message = 'Popup was closed.';
+                else if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment' || error.code === 'auth/cancelled-popup-request') {
+                    showToast('Opening secure Google sign-up...', 'info');
+                    await signInWithRedirect(auth, provider);
+                    return;
+                }
+                else if (error.code === 'auth/unauthorized-domain') message = 'This website domain is not authorized in Firebase Authentication.';
                 else if (error.code === 'auth/account-exists-with-different-credential') message = 'Account already exists with this email.';
                 showToast(message, 'error');
             } finally {
@@ -259,6 +272,21 @@
                 googleBtn.style.opacity = '1';
             }
         });
+
+        document.getElementById('appleSignupBtn').addEventListener('click', async function () {
+            if (!privacyOk()) return;
+            this.disabled = true;
+            const r = await signInWithApple(auth, db);
+            if (r.ok) { showToast('Account ready! Welcome to Sweet & Sour.', 'success'); setTimeout(() => { window.location.href = 'account-setup.html'; }, 1200); }
+            else if (!r.redirecting && r.message) showToast(r.message, r.silent ? 'info' : 'error');
+            this.disabled = false;
+        });
+        (function () {
+            const q = new URLSearchParams(location.search), em = q.get('email');
+            if (em) document.getElementById('email').value = em;
+            if (q.get('new') === '1') document.getElementById('newUserWelcome').classList.add('show');
+            if (em) document.getElementById('toLogin').href = 'login.html?email=' + encodeURIComponent(em);
+        })();
 
         onAuthStateChanged(auth, async (user) => {
             if (user) {
@@ -269,6 +297,9 @@
                         const data = docSnap.data();
                         if (data.profileComplete === true) window.location.href = 'index.html';
                         else window.location.href = 'account-setup.html';
+                    } else {
+                        await setDoc(docRef, { uid:user.uid, name:user.displayName || user.email?.split('@')[0] || 'User', email:user.email || '', phone:user.phoneNumber || '', role:'customer', status:'active', profileComplete:false, emailVerified:user.emailVerified || false, createdAt:Timestamp.now(), updatedAt:Timestamp.now() });
+                        window.location.href = 'account-setup.html';
                     }
                 } catch (error) { console.error(error); }
             }
@@ -277,5 +308,9 @@
 <a class="floating-whatsapp" href="https://wa.me/917698242215" target="_blank" rel="noopener noreferrer" aria-label="Chat with Sweet and Sour on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <script src="floating-whatsapp.js" defer></script>
 <style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}.floating-whatsapp:hover{transform:translateY(-2px);color:#fff}</style>
-<div class="site-policy-links" style="text-align:center;padding:1rem;font-size:.85rem;"><a href="about.html">About Us</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-shipping-policy.html">Refund &amp; Shipping</a></div></body>
+
+<script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
+<script type="module" src="presence.js"></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#183b5c">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sweet & Sour · Product Details</title>
@@ -23,6 +30,8 @@
         }
         .product-gallery .main-image {
             width: 100%;
+            position: relative;
+            cursor: zoom-in;
             height: 300px;
             background: var(--gray-100);
             border-radius: var(--radius-sm);
@@ -38,7 +47,16 @@
             padding: 0.5rem;
             transition: transform 0.5s var(--transition-bounce);
         }
-        .product-gallery .main-image:hover img { transform: scale(1.05); }
+        .product-gallery .main-image:hover img { transform: scale(1.035); }
+        .product-gallery .main-image::after { content: "⌕  Tap to preview"; position:absolute; right:12px; bottom:12px; padding:.42rem .7rem; border-radius:999px; color:#fff; background:rgba(18,35,52,.72); font:600 .72rem Poppins,sans-serif; letter-spacing:.02em; pointer-events:none; backdrop-filter:blur(6px); }
+        .ss-image-viewer { position:fixed; inset:0; z-index:12000; display:flex; align-items:center; justify-content:center; padding:64px 18px 76px; background:rgba(5,12,20,.96); opacity:0; visibility:hidden; transition:opacity .25s ease,visibility .25s ease; touch-action:pan-y; }
+        .ss-image-viewer.open { opacity:1; visibility:visible; }
+        .ss-image-viewer img { max-width:100%; max-height:100%; object-fit:contain; transform:scale(var(--zoom,1)); transition:transform .18s ease; user-select:none; -webkit-user-drag:none; }
+        .ss-viewer-toolbar { position:absolute; top:14px; right:14px; display:flex; align-items:center; gap:9px; }
+        .ss-viewer-toolbar button,.ss-viewer-hint { border:1px solid rgba(255,255,255,.24); color:#fff; background:rgba(255,255,255,.12); backdrop-filter:blur(10px); border-radius:50%; width:42px; height:42px; display:grid; place-items:center; font-size:1rem; cursor:pointer; }
+        .ss-viewer-hint { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); width:auto; height:auto; padding:.6rem 1rem; border-radius:999px; white-space:nowrap; font:500 .75rem Poppins,sans-serif; }
+        .ss-viewer-toolbar button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+        @media(max-width:480px){.ss-image-viewer{padding:62px 10px 78px}.ss-viewer-toolbar button{width:40px;height:40px}}
         .product-gallery .thumbnails {
             display: flex;
             gap: 0.5rem;
@@ -64,7 +82,9 @@
             padding: 1.2rem 1.2rem 1.5rem;
             border: 1px solid var(--gray-100);
         }
-        .product-info .product-name { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .product-info .product-name { font-size: 1.5rem; font-weight: 700; line-height:1.25; letter-spacing:-.025em; margin-bottom: 0.35rem; color:var(--dark-text); }
+        .product-info .product-description { color:var(--gray-600); line-height:1.75; font-size:.91rem; margin:1rem 0 1.2rem; }
+        .product-gallery { box-shadow:0 10px 28px rgba(24,59,92,.055); }
         .product-info .product-rating {
             display: flex;
             align-items: center;
@@ -439,6 +459,9 @@
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <script src="img-optimizer.js"></script>
+<script src="theme-boot.js"></script>
+    <script src="site-config.js"></script><script src="order-rules.js"></script><script src="enquire.js" defer></script><script src="image-viewer.js" defer></script>
+
 </head>
 <body>
     <header class="sticky-header">
@@ -705,6 +728,7 @@
                     </div>
                 `;
 
+                if (window.SSEnquire) card.appendChild(window.SSEnquire.button(product));
                 card.addEventListener('click', function(e) {
                     if (e.target.closest('button')) return;
                     window.location.href = `product.html?id=${product.id}`;
@@ -818,6 +842,27 @@
                 return;
             }
 
+            // Dynamic product SEO: each product gets its own title, description, canonical and share metadata.
+            const productTitle = `${product.name || 'Product'} | Sweet & Sour`;
+            const productDescription = String(product.description || `Shop ${product.name || 'this product'} at Sweet & Sour, Surat. View price and order through WhatsApp.`).replace(/\s+/g, ' ').slice(0, 300);
+            document.title = productTitle;
+            const setMeta = (selector, attr, value, createName, createAttr) => {
+                let el = document.querySelector(selector);
+                if (!el) { el = document.createElement('meta'); el.setAttribute(createName, createAttr); document.head.appendChild(el); }
+                el.setAttribute(attr, value);
+            };
+            setMeta('meta[name="description"]', 'content', productDescription, 'name', 'description');
+            setMeta('meta[property="og:title"]', 'content', productTitle, 'property', 'og:title');
+            setMeta('meta[property="og:description"]', 'content', productDescription, 'property', 'og:description');
+            setMeta('meta[property="og:url"]', 'content', `${window.location.origin}/product.html?id=${encodeURIComponent(product.id)}`, 'property', 'og:url');
+            setMeta('meta[property="og:image"]', 'content', product.thumbnail || product.images?.[0]?.url || `${window.location.origin}/logo.png`, 'property', 'og:image');
+            let canonical = document.querySelector('link[rel="canonical"]');
+            if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+            canonical.href = `https://aonesweetandsour.com/product.html?id=${encodeURIComponent(product.id)}`;
+            let productSchema = document.getElementById('dynamicProductSchema');
+            if (!productSchema) { productSchema = document.createElement('script'); productSchema.id = 'dynamicProductSchema'; productSchema.type = 'application/ld+json'; document.head.appendChild(productSchema); }
+            productSchema.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'Product', name:product.name || 'Product', image:product.thumbnail || product.images?.[0]?.url || undefined, description:productDescription, sku:product.sku || product.SKU || undefined, offers:{ '@type':'Offer', price:String(product.price || 0), priceCurrency:'INR', availability:product.inStock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url:canonical.href } });
+
             const discount = product.oldPrice && product.oldPrice > product.price ?
                 Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
             const inWishlist = isInWishlist(product.id);
@@ -851,7 +896,7 @@
                 <div class="product-details-layout">
                     <div class="product-gallery">
                         <div class="main-image">
-                            <img src="${optImg(mainImage,800)}" alt="${product.name}" id="mainProductImage" fetchpriority="high" decoding="async" onerror="imgErr(this,'${mainImage}')" />
+                            <img src="${optImg(mainImage,800)}" data-full="${mainImage}" alt="${product.name}" id="mainProductImage" fetchpriority="high" decoding="async" onerror="imgErr(this,'${mainImage}')" />
                         </div>
                         ${thumbnailsHtml}
                     </div>
@@ -893,7 +938,7 @@
                 </div>
 
                 <div class="reviews-section" id="reviewsSection">
-                    <h3><i class="fas fa-star"></i> Customer Reviews</h3>
+                    <h3><i class="fas fa-star"></i> What Customers Say</h3>
                     <div id="reviewsContainer">
                         <div style="text-align:center;padding:1rem;"><div class="loading-spinner" style="width:32px;height:32px;"></div></div>
                     </div>
@@ -901,7 +946,7 @@
 
                 <div class="related-section" id="relatedSection" style="display:none;">
                     <div class="related-header">
-                        <h3><i class="fas fa-th-large"></i> Related Products</h3>
+                        <h3><i class="fas fa-th-large"></i> You May Also Like</h3>
                     </div>
                     <div class="related-scroll" id="relatedScroll"></div>
                 </div>
@@ -909,12 +954,19 @@
 
             const thumbnails = container.querySelectorAll('.thumbnails img');
             const mainImageEl = document.getElementById('mainProductImage');
+            // Full-screen viewer (image-viewer.js): original image, pinch / double-tap zoom, pan, prev/next, close.
+            const galleryUrls = images.length ? images.map(i => i.url).filter(Boolean) : [mainImage];
+            let galleryIdx = 0;
+            const openViewer = () => { if (window.SSViewer) window.SSViewer.open(galleryUrls, galleryIdx, product.name); };
+            mainImageEl?.closest('.main-image')?.addEventListener('click', openViewer);
+            mainImageEl?.closest('.main-image')?.setAttribute('style', 'cursor:zoom-in');
             if (thumbnails.length > 0) {
                 thumbnails.forEach(thumb => {
                     thumb.addEventListener('click', function() {
                         thumbnails.forEach(t => t.classList.remove('active'));
                         this.classList.add('active');
-                        if (mainImageEl) { const full = this.dataset.full || this.getAttribute('src'); mainImageEl.dataset.triedOrig = ''; mainImageEl.onerror = function(){ imgErr(mainImageEl, full); }; mainImageEl.src = optImg(full, 800); }
+                        galleryIdx = Number(this.dataset.index) || 0;
+                        if (mainImageEl) { const full = this.dataset.full || this.getAttribute('src'); mainImageEl.dataset.triedOrig = ''; mainImageEl.onerror = function(){ imgErr(mainImageEl, full); }; mainImageEl.src = optImg(full, 800); mainImageEl.dataset.full = full; }
                     });
                 });
             }
@@ -946,24 +998,53 @@
                 showToast(`Added ${qty} item(s) to cart!`, 'success');
             });
 
-            document.getElementById('buyNowBtn').addEventListener('click', function() {
-                if (!currentUser) {
-                    showToast('Please login to continue with Buy Now', 'error');
-                    setTimeout(() => { window.location.href = 'login.html?redirect=' + encodeURIComponent('product.html?id=' + product.id); }, 800);
-                    return;
-                }
-                const buyNowItem = {
-                    id: product.id,
-                    qty: qty,
-                    price: product.price || 0,
-                    name: product.name || 'Product',
-                    image: product.thumbnail || product.images?.[0]?.url || '',
-                    oldPrice: product.oldPrice || 0,
-                    sku: sku
-                };
-                sessionStorage.setItem('ss_buynow_v1', JSON.stringify([buyNowItem]));
-                window.location.href = 'checkout.html?buynow=1';
+            // ---- Buy Now: no login needed; minimum order Rs 250 on (price x quantity) ----
+            const R = window.SSOrder;
+            const buyNowItem = () => ({
+                id: product.id, qty: qty, price: product.price || 0, name: product.name || 'Product',
+                image: product.thumbnail || product.images?.[0]?.url || '', oldPrice: product.oldPrice || 0, sku: sku
             });
+            function closeMinModal() { document.getElementById('minOrderModal')?.remove(); document.body.style.overflow = ''; }
+            function openMinModal() {
+                closeMinModal();
+                const total = R.lineTotal(product.price, qty), ok = R.meetsMinimum(total);
+                const m = document.createElement('div');
+                m.id = 'minOrderModal';
+                m.setAttribute('style', 'position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem');
+                m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Minimum order value" style="background:var(--white,#fff);color:var(--dark-text,#25211E);border-radius:16px;max-width:380px;width:100%;padding:1.2rem;font-family:Poppins,sans-serif">
+                    <h3 style="margin:0 0 .4rem;font-size:1.05rem">${ok ? 'Minimum order met' : 'Minimum order value is ' + R.inr(R.MIN_ORDER)}</h3>
+                    <p style="margin:0 0 .8rem;font-size:.85rem">${ok ? 'You can continue to checkout now.' : 'Add more products to continue.'}</p>
+                    <div style="font-size:.85rem;line-height:1.7">Current product total: <b>${R.inr(total)}</b><br>${ok ? '' : 'Remaining amount required: <b>' + R.inr(R.remaining(total)) + '</b>'}</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:.8rem;margin:.9rem 0">
+                        <button type="button" id="mmMinus" aria-label="Decrease quantity" style="width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gray-200,#e5e7eb);background:none;font-size:1rem;color:inherit" ${qty <= 1 ? 'disabled' : ''}>&minus;</button>
+                        <b style="min-width:2rem;text-align:center">${qty}</b>
+                        <button type="button" id="mmPlus" aria-label="Increase quantity" style="width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gray-200,#e5e7eb);background:none;font-size:1rem;color:inherit">+</button>
+                    </div>
+                    ${ok ? '<button type="button" id="mmGo" class="btn-buy-now" style="width:100%;margin-bottom:.5rem">Continue to checkout</button>' : ''}
+                    <button type="button" id="mmMore" class="btn-primary" style="width:100%;margin-bottom:.5rem">Add More Products</button>
+                    <button type="button" id="mmClose" style="width:100%;background:none;border:0;padding:.5rem;font-weight:600;color:inherit">Close</button></div>`;
+                document.body.appendChild(m); document.body.style.overflow = 'hidden';
+                m.addEventListener('click', e => { if (e.target === m) closeMinModal(); });
+                m.querySelector('#mmClose').addEventListener('click', closeMinModal);
+                m.querySelector('#mmMinus').addEventListener('click', () => { if (qty > 1) { qty--; qtyValue.textContent = qty; openMinModal(); } });
+                m.querySelector('#mmPlus').addEventListener('click', () => { if (qty < 999) { qty++; qtyValue.textContent = qty; openMinModal(); } });
+                m.querySelector('#mmGo')?.addEventListener('click', () => { closeMinModal(); startBuyNow(); });
+                m.querySelector('#mmMore').addEventListener('click', () => {
+                    // Cart stays login-protected. Logged-in: keep this selection in the cart and open it. Guest: ask to login first.
+                    if (!currentUser) { showToast('Please login to use the cart', 'error'); setTimeout(() => { window.location.href = 'login.html?redirect=' + encodeURIComponent('cart.html'); }, 700); return; }
+                    const cart = getCart(); const ex = cart.find(i => i.id === product.id);
+                    if (ex) ex.qty = (ex.qty || 1) + qty; else cart.push(buyNowItem());
+                    saveCart(cart); updateBadges(); window.location.href = 'cart.html';
+                });
+            }
+            function startBuyNow() {
+                if (product.inStock === false || product.isActive === false) { showToast('This product is currently unavailable', 'error'); return; }
+                if (!R.validQty(qty) || !(Number(product.price) > 0)) { showToast('Invalid quantity or price', 'error'); return; }
+                if (!R.meetsMinimum(R.lineTotal(product.price, qty))) { openMinModal(); return; }
+                sessionStorage.setItem('ss_buynow_v1', JSON.stringify([buyNowItem()]));
+                window.location.href = 'checkout.html?buynow=1';
+            }
+            document.getElementById('buyNowBtn').addEventListener('click', startBuyNow);
 
             document.getElementById('wishlistBtn').addEventListener('click', function() {
                 const wishlist = getWishlist();
@@ -1346,5 +1427,9 @@
 <a class="floating-whatsapp" href="https://wa.me/917698242215" target="_blank" rel="noopener noreferrer" aria-label="Chat with Sweet and Sour on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <script src="floating-whatsapp.js" defer></script>
 <style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}.floating-whatsapp:hover{transform:translateY(-2px);color:#fff}</style>
-<div class="site-policy-links" style="text-align:center;padding:1rem;font-size:.85rem;"><a href="about.html">About Us</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-shipping-policy.html">Refund &amp; Shipping</a></div></body>
+
+<script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
+<script type="module" src="presence.js"></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>
