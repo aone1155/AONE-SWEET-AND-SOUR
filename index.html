@@ -224,7 +224,7 @@
         <div class="container">
             <div class="header-top">
                 <div class="header-left">
-                    <button class="hamburger" id="menuToggle" aria-label="Open menu">
+                    <button class="hamburger" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebarDrawer">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
                 </div>
@@ -348,36 +348,6 @@
             </div></section>
         </div>
     </main>
-
-    <div class="quantity-modal-overlay" id="quantityModal">
-        <div class="quantity-modal">
-            <div class="modal-header">
-                <h3>Select Quantity</h3>
-                <button class="modal-close" id="quantityModalClose"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="product-preview">
-                <img id="qtyProductImage" src="" alt="Product" />
-                <div class="info">
-                    <div class="name" id="qtyProductName">Product Name</div>
-                    <div>
-                        <span class="price" id="qtyProductPrice">₹0</span>
-                        <span class="old-price" id="qtyProductOldPrice"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="qty-selector">
-                <button id="qtyMinus" aria-label="Decrease quantity"><i class="fas fa-minus"></i></button>
-                <span class="qty-number" id="qtyNumber">1</span>
-                <button id="qtyPlus" aria-label="Increase quantity"><i class="fas fa-plus"></i></button>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-secondary" id="qtyCancel">Cancel</button>
-                <button class="btn-primary" id="qtyAddToCart"><i class="fas fa-shopping-bag"></i> Add to Cart</button>
-            </div>
-        </div>
-    </div>
-
-    
 
     <nav class="bottom-nav" id="bottomNav">
         <a href="index.html" class="bottom-nav-item active">
@@ -516,7 +486,23 @@
         function hideLoading() { if (loadingOverlay) loadingOverlay.classList.remove('show'); isLoading = false; }
 
         function getCart() { try { return JSON.parse(localStorage.getItem('ss_cart_v1')) || []; } catch { return []; } }
-        function saveCart(cart) { localStorage.setItem('ss_cart_v1', JSON.stringify(cart)); }
+        function saveCart(cart) { localStorage.setItem('ss_cart_v1', JSON.stringify(cart)); window.dispatchEvent(new CustomEvent('ss:cart-updated', { detail: { cart } })); }
+        function changeCardQuantity(product, delta) {
+            if (!product?.id || !Number.isFinite(delta) || !delta) return;
+            const cart = getCart();
+            const item = cart.find(x => x.id === product.id);
+            if (item) {
+                item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
+                if (item.qty === 0) cart.splice(cart.indexOf(item), 1);
+            } else if (delta > 0) {
+                cart.push({ id: product.id, qty: delta, price: Number(product.price) || 0,
+                    name: product.name || 'Product', image: product.thumbnail || product.images?.[0]?.url || '',
+                    oldPrice: Number(product.oldPrice) || 0, sku: product.sku || product.SKU || '' });
+            }
+            saveCart(cart);
+            window.dispatchEvent(new CustomEvent('ss:cart-updated', { detail: { cart } }));
+            updateBadges();
+        }
         function getWishlist() { try { return JSON.parse(localStorage.getItem('ss_wishlist_v1')) || []; } catch { return []; } }
         function saveWishlist(wishlist) { localStorage.setItem('ss_wishlist_v1', JSON.stringify(wishlist)); }
         function isInWishlist(productId) { return getWishlist().includes(productId); }
@@ -766,11 +752,8 @@
                 else { w.push(id); btn.classList.add('active'); btn.innerHTML = '<i class="fas fa-heart"></i>'; showToast('Added to wishlist', 'success'); }
                 saveWishlist(w); updateBadges();
             },
-            onAdd(product, btn) {
-                if (!currentUser) { showToast('Please login to add items to cart', 'error'); return; }
-                btn.classList.add('loading'); setTimeout(() => btn.classList.remove('loading'), 350);
-                openQuantityModal(product);
-            }
+            onAdd(product) { changeCardQuantity(product, 1); },
+            onQuantity(product, delta) { changeCardQuantity(product, delta); }
         });
         function renderAllSections() {
             const root = document.getElementById('ssSections'); if (!root) return;
@@ -820,73 +803,6 @@
             btn.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false); });
         })();
-
-        /* ===== QUANTITY MODAL ===== */
-        const quantityModal = document.getElementById('quantityModal');
-        const qtyNumber = document.getElementById('qtyNumber');
-        let currentQty = 1;
-        let qtyProductId = null;
-        let selectedProduct = null;
-
-        function openQuantityModal(product) {
-            if (!quantityModal) return;
-            selectedProduct = product;
-            qtyProductId = product.id;
-            currentQty = 1;
-            if (qtyNumber) qtyNumber.textContent = '1';
-            const imgEl = document.getElementById('qtyProductImage');
-            const nameEl = document.getElementById('qtyProductName');
-            const priceEl = document.getElementById('qtyProductPrice');
-            const oldPriceEl = document.getElementById('qtyProductOldPrice');
-            if (imgEl) imgEl.src = product.thumbnail || (product.images && product.images[0] && product.images[0].url) || 'placeholder-product.svg';
-            if (nameEl) nameEl.textContent = product.name;
-            if (priceEl) priceEl.textContent = `₹${product.price}`;
-            if (oldPriceEl) {
-                if (product.oldPrice && product.oldPrice > product.price) {
-                    oldPriceEl.textContent = `₹${product.oldPrice}`;
-                    oldPriceEl.style.display = 'inline';
-                } else { oldPriceEl.style.display = 'none'; }
-            }
-            quantityModal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeQuantityModal() {
-            if (!quantityModal) return;
-            quantityModal.classList.remove('active');
-            document.body.style.overflow = '';
-            selectedProduct = null;
-            qtyProductId = null;
-        }
-
-        document.getElementById('quantityModalClose')?.addEventListener('click', closeQuantityModal);
-        document.getElementById('qtyCancel')?.addEventListener('click', closeQuantityModal);
-        quantityModal?.addEventListener('click', function(e) { if (e.target === this) closeQuantityModal(); });
-        document.getElementById('qtyMinus')?.addEventListener('click', () => { if (currentQty > 1) { currentQty--; if (qtyNumber) qtyNumber.textContent = currentQty; } });
-        document.getElementById('qtyPlus')?.addEventListener('click', () => { currentQty++; if (qtyNumber) qtyNumber.textContent = currentQty; });
-        document.getElementById('qtyAddToCart')?.addEventListener('click', () => {
-            const qb = document.getElementById('qtyAddToCart'); qb.classList.add('ss-btn-loading'); setTimeout(() => qb.classList.remove('ss-btn-loading'), 300);
-            if (!qtyProductId) return;
-            const cart = getCart();
-            const existing = cart.find(item => item.id === qtyProductId);
-            if (existing) {
-                existing.qty = (existing.qty || 1) + currentQty;
-            } else {
-                cart.push({
-                    id: qtyProductId,
-                    qty: currentQty,
-                    price: selectedProduct?.price || 0,
-                    name: selectedProduct?.name || 'Product',
-                    image: selectedProduct?.thumbnail || selectedProduct?.images?.[0]?.url || '',
-                    oldPrice: selectedProduct?.oldPrice || 0,
-                    sku: selectedProduct?.sku || selectedProduct?.SKU || ''
-                });
-            }
-            saveCart(cart);
-            updateBadges();
-            showToast(`Added ${currentQty} item(s) to cart!`, 'success');
-            closeQuantityModal();
-        });
 
         /* ===== LOAD MORE ===== */
 
@@ -1167,6 +1083,6 @@
 <style>.floating-whatsapp{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-size:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.22);text-decoration:none}.floating-whatsapp:hover{transform:translateY(-2px);color:#fff}</style>
 
 <script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
-  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -41,7 +41,6 @@
             <label class="privacy-check" id="privacyCheckWrap"><input type="checkbox" id="privacyCheck" /> <span>I have read and agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and consent to Sweet &amp; Sour using my details to process my account and orders.</span></label>
             <div class="ss-social">
                 <button type="button" class="btn-google" id="googleSignupBtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" /> Continue with Google</button>
-                <button type="button" class="btn-apple" id="appleSignupBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.46 2.22-1.2 3.01-.8.86-2.1 1.52-3.16 1.44-.13-1.1.42-2.25 1.15-3 .82-.85 2.2-1.46 3.21-1.45zM20.5 17.1c-.55 1.27-.82 1.84-1.53 2.96-1 1.56-2.4 3.5-4.14 3.51-1.55.02-1.95-1-4.05-.99-2.1.01-2.54 1.01-4.09.99-1.74-.02-3.07-1.77-4.07-3.33C-.2 15.9-.5 10.8 1.9 8.1c1.1-1.24 2.78-2.2 4.4-2.2 1.64 0 2.67 1.01 4.03 1.01 1.32 0 2.12-1.01 4.02-1.01 1.43 0 2.95.78 4.05 2.13-3.56 1.95-2.98 7.03.1 9.07z"/></svg> Continue with Apple</button>
             </div>
             <div class="divider">or</div>
             <form id="signupForm" novalidate>
@@ -85,7 +84,6 @@
     <script type="module">
         import { initializeApp } from 'firebase/app';
         import { getAuth, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, updateProfile } from 'firebase/auth';
-        import { signInWithApple } from './auth-apple.js';
         import { getFirestore, doc, setDoc, getDoc, updateDoc, Timestamp } from 'firebase/firestore';
 
         const firebaseConfig = {
@@ -272,15 +270,6 @@
                 googleBtn.style.opacity = '1';
             }
         });
-
-        document.getElementById('appleSignupBtn').addEventListener('click', async function () {
-            if (!privacyOk()) return;
-            this.disabled = true;
-            const r = await signInWithApple(auth, db);
-            if (r.ok) { showToast('Account ready! Welcome to Sweet & Sour.', 'success'); setTimeout(() => { window.location.href = 'account-setup.html'; }, 1200); }
-            else if (!r.redirecting && r.message) showToast(r.message, r.silent ? 'info' : 'error');
-            this.disabled = false;
-        });
         (function () {
             const q = new URLSearchParams(location.search), em = q.get('email');
             if (em) document.getElementById('email').value = em;
@@ -311,6 +300,6 @@
 
 <script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
 <script type="module" src="presence.js"></script>
-  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

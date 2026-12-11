@@ -43,5 +43,11 @@ const cart = await read('cart.html'), checkout = await read('checkout.html'), ap
 for (const [n, t] of [['cart.html', cart], ['checkout.html', checkout], ['app.js', appjs]])
   if (/FREE delivery|499/.test(t)) fail(`${n} still contains free-delivery wording/threshold`);
 if (!/total >= 250/.test(await read('firestore.rules'))) fail('firestore.rules is missing the ₹250 minimum');
+if (/appleLoginBtn|Continue with Apple/.test(await read('login.html'))) fail('login.html still exposes Apple sign-in');
+if (/appleSignupBtn|Continue with Apple/.test(await read('signup.html'))) fail('signup.html still exposes Apple sign-in');
+if (/if \(!currentUser && !isBuyNowMode\)/.test(checkout)) fail('checkout.html still blocks guest checkout');
+if (!/categoryId/.test(await read('product.html'))) fail('product.html is missing category-scoped related products');
+if (!/src\/main\.js/.test(await read('index.html'))) fail('index.html is missing the React runtime entry');
+
 if (errors) { console.error(`\n${errors} problem(s) found.`); process.exit(1); }
 console.log('✓ All checks passed');

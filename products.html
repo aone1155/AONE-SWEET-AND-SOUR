@@ -426,7 +426,6 @@
                     const id = this.dataset.id;
                     const product = allProducts.find(p => p.id === id);
                     if (product) {
-                        if (!currentUser) { showToast('Please login to add items to cart', 'error'); return; }
                         const cart = getCart();
                         const existing = cart.find(item => item.id === id);
                         if (existing) { existing.qty = (existing.qty || 1) + 1; }
@@ -589,6 +588,6 @@
 
 <script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
 <script type="module" src="presence.js"></script>
-  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

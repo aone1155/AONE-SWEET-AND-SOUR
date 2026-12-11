@@ -249,3 +249,24 @@ html.ss-themed:not(.ss-admin) .product-card img { background: var(--ss-card-imag
 .ed-hex-error { display:block; min-height:1em; color:#b42318; font-size:.72rem; margin-top:.15rem; }
 .ed-color-pair [aria-invalid="true"] { border-color:#b42318!important; }
 @media (max-width:520px) { .ed-color-pair { flex-wrap:wrap; } .ed-color-pair input[type="text"] { flex:1 1 100%; } }
+
+/* Inline product-card quantity control */
+.ss-add.ss-qty-control { display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:.65rem; padding:.32rem .5rem; min-height:38px; }
+.ss-add.ss-qty-control [data-qty-action] { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,.2); color:inherit; font-size:1.15rem; line-height:1; cursor:pointer; user-select:none; }
+.ss-add.ss-qty-control b { min-width:1.5rem; text-align:center; font-variant-numeric:tabular-nums; }
+/* Consistent white image preview */
+.ssv { background:#fff !important; }
+@media (prefers-reduced-motion:no-preference) { .product-card,.ss-add,.related-scroll { transition:transform .22s ease, box-shadow .22s ease, background-color .22s ease; } }
+
+/* Refined navigation polish without changing the established brand palette */
+.site-header nav a,.main-nav a,.mobile-nav a { transition: color .2s ease, background-color .2s ease, transform .2s ease; }
+.site-header nav a:hover,.main-nav a:hover { transform: translateY(-1px); }
+.mobile-menu,.mobile-nav,.nav-drawer { transition: opacity .22s ease, transform .22s ease, visibility .22s ease; }
+button:focus-visible,a:focus-visible { outline:2px solid var(--primary-blue); outline-offset:3px; }
+
+/* Sidebar navigation refinement */
+.sidebar-drawer { transition: transform .28s cubic-bezier(.2,.75,.25,1), box-shadow .28s ease; box-shadow: 14px 0 36px rgba(20,35,50,.10); }
+.drawer-nav a { border-radius:10px; margin:2px 8px; transition:background-color .2s ease, color .2s ease, padding-left .2s ease; }
+.drawer-nav a:hover,.drawer-nav a:focus-visible { padding-left:1.15rem; background:rgba(24,59,92,.07); }
+.hamburger { transition:transform .2s ease, background-color .2s ease; }
+.hamburger:active { transform:scale(.94); }

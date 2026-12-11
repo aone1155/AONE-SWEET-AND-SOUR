@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 /* ============================================
    SWEET & SOUR - COMPLETE STYLESHEET v5.1
    BLUE THEME - GLOBAL DESIGN SYSTEM
@@ -1883,3 +1884,29 @@ button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
 .sidebar-drawer .drawer-brand span {
     flex-shrink: 0;
 }
+
+
+/* Sweet & Sour refinement: consistent typography and floating mobile navigation */
+:root { --ss-font-body: 'DM Sans', sans-serif; --ss-font-heading: 'Manrope', sans-serif; }
+html, body { font-family: var(--ss-font-body); }
+h1, h2, h3, h4, h5, .prod-name, .section-title { font-family: var(--ss-font-heading); }
+@media (max-width: 767px) {
+  .bottom-nav {
+    display: flex; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom));
+    width: auto; min-height: 64px; padding: 7px 9px;
+    border: 1px solid rgba(26,140,255,.12); border-radius: 24px;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 30px rgba(20,45,75,.16); gap: 2px;
+  }
+  .bottom-nav-item { flex: 1; min-width: 0; min-height: 48px; border-radius: 16px; gap: 3px; padding: 6px 2px; font-size: .62rem; z-index: 1; }
+  .bottom-nav-item i { font-size: 1.1rem; margin: 0; }
+  .bottom-nav-item.active { color: var(--primary-blue); background: var(--primary-blue-light); animation: ss-nav-pop .22s ease-out; }
+  .bottom-nav-item.active i { transform: translateY(-1px) scale(1.08); }
+  .bottom-nav-item .badge-count { top: 0; right: calc(50% - 24px); }
+  body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+@keyframes ss-nav-pop { from { transform: scale(.96); } to { transform: scale(1); } }
+.ss-add.ss-qty-control { display:flex; align-items:center; justify-content:space-between; gap:10px; padding: .48rem .65rem; }
+.ss-add .ss-qty-minus, .ss-add .ss-qty-plus { display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; border-radius:50%; background:rgba(255,255,255,.2); font-size:1.05rem; font-weight:800; cursor:pointer; user-select:none; }
+.ss-add .ss-qty-minus:active, .ss-add .ss-qty-plus:active { transform:scale(.9); }
+.review-form #reviewerName { width:100%; padding:.7rem .8rem; margin:.5rem 0; border:1px solid var(--gray-200); border-radius:10px; font:inherit; }

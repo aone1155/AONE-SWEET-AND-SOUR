@@ -2,16 +2,16 @@
   "name": "a-one-sweet-and-sour",
   "version": "7.0.0",
   "private": true,
-  "description": "A One Sweet & Sour storefront (static HTML/CSS/JS + Firebase). Zero-dependency Node tooling.",
+  "description": "A-One Sweet & Sour storefront with React runtime, existing Firebase integrations, and static multi-page delivery.",
   "type": "module",
   "engines": {
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node scripts/dev.mjs",
     "check": "node scripts/check.mjs",
-    "build": "npm run check && vite build",
-    "preview": "vite preview --host 0.0.0.0",
+    "build": "npm run check && node scripts/build.mjs",
+    "preview": "node scripts/dev.mjs dist 4173",
     "test": "node scripts/unit-tests.mjs"
   },
   "dependencies": {

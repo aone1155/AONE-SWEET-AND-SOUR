@@ -301,10 +301,6 @@
                 return;
             }
 
-            if (!currentUser && !isBuyNowMode) {
-                container.innerHTML = `<div class="empty-state"><i class="fas fa-lock"></i><h3>Please Login</h3><p>Login to proceed with checkout.</p><a href="login.html?redirect=checkout.html" class="btn-primary">Login</a></div>`;
-                return;
-            }
 
             const totals = calculateTotals(cart);
             const R = window.SSOrder;
@@ -341,39 +337,39 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="fullName">Full Name *</label>
-                                        <input type="text" id="fullName" placeholder="John Doe" value="${userData?.name || ''}" required />
+                                        <input type="text" id="fullName" placeholder="Enter your full name" value="${userData?.name || ''}" required />
                                     </div>
                                     <div class="form-group">
                                         <label for="phone">Phone Number *</label>
-                                        <input type="tel" id="phone" placeholder="9876543210" value="${userData?.phone || ''}" required />
+                                        <input type="tel" id="phone" placeholder="Enter your mobile number" value="${userData?.phone || ''}" required />
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="email">Email Address</label>
-                                    <input type="email" id="email" placeholder="your@email.com" value="${currentUser?.email || ''}" />
+                                    <input type="email" id="email" placeholder="Enter your email address" value="${currentUser?.email || ''}" />
                                 </div>
                                 <div class="form-group">
                                     <label for="address">Full Delivery Address *</label>
-                                    <textarea id="address" placeholder="House/Flat No, Street, Landmark, Area..." required></textarea>
+                                    <textarea id="address" placeholder="Enter your house/building details" required></textarea>
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="area">Area / Locality *</label>
-                                        <input type="text" id="area" placeholder="e.g. Bhagal, City Masala Exit" required />
+                                        <input type="text" id="area" placeholder="Enter your street address" required />
                                     </div>
                                     <div class="form-group">
                                         <label for="city">City *</label>
-                                        <input type="text" id="city" placeholder="Surat" required />
+                                        <input type="text" id="city" placeholder="Enter your city" required />
                                     </div>
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="state">State *</label>
-                                        <input type="text" id="state" placeholder="Gujarat" required />
+                                        <input type="text" id="state" placeholder="Enter your state" required />
                                     </div>
                                     <div class="form-group">
                                         <label for="pincode">Pincode *</label>
-                                        <input type="text" id="pincode" placeholder="395001" required />
+                                        <input type="text" id="pincode" placeholder="Enter your postal code" required />
                                     </div>
                                 </div>
                             </form>
@@ -442,7 +438,6 @@
             if (!window.SSOrder.validName(fullName)) { showToast('Please enter a valid name', 'error'); return; }
             const rawCart = getActiveCheckoutItems();
             if (rawCart.length === 0) { showToast('Your cart is empty', 'error'); return; }
-            if (!currentUser && !isBuyNowMode) { showToast('Please login to continue', 'error'); return; }
             if (rawCart.some(i => !window.SSOrder.validQty(i.qty || 1))) { showToast('Invalid quantity in your order', 'error'); return; }
 
             const btn0 = document.getElementById('placeOrderBtn');
@@ -584,6 +579,6 @@
 
 <script src="site-config.js"></script><script src="site-footer.js"></script><script src="sound-effects.js" defer></script>
 <script type="module" src="presence.js"></script>
-  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -227,7 +227,18 @@ export function renderCards(grid, products, ctx) {
       card.addEventListener('click', e => { if (e.target.closest('button')) return; if (p.id) window.location.href = `product.html?id=${encodeURIComponent(p.id)}`; });
       card.querySelector('.wishlist-btn').addEventListener('click', e => { e.stopPropagation(); ctx.onWishlist(p.id, e.currentTarget); });
       const add = card.querySelector('.ss-add');
-      add.addEventListener('click', e => { e.stopPropagation(); if (!out) ctx.onAdd(p, add); });
+      const readQty = () => { try { const item = (JSON.parse(localStorage.getItem('ss_cart_v1') || '[]')).find(x => x.id === p.id); return item ? Math.max(1, Number(item.qty) || 1) : 0; } catch { return 0; } };
+      const paintQty = () => { const qty = readQty(); add.classList.toggle('ss-qty-control', qty > 0); add.innerHTML = qty > 0 ? `<span class="ss-qty-minus" data-qty-action="minus" aria-label="Decrease quantity">−</span><b>${qty}</b><span class="ss-qty-plus" data-qty-action="plus" aria-label="Increase quantity">+</span>` : esc((ctx.cfg.button && ctx.cfg.button.text) || 'Add +'); };
+      add.addEventListener('click', e => {
+        e.stopPropagation(); if (out) return;
+        const action = e.target.closest('[data-qty-action]')?.dataset.qtyAction;
+        if (action && ctx.onQuantity) ctx.onQuantity(p, action === 'plus' ? 1 : -1, add);
+        else ctx.onAdd(p, add);
+        paintQty();
+      });
+      paintQty();
+      window.addEventListener('ss:cart-updated', paintQty);
+      window.addEventListener('storage', e => { if (!e.key || e.key === 'ss_cart_v1') paintQty(); });
       if (window.SSEnquire) add.insertAdjacentElement('afterend', window.SSEnquire.button(p));
       frag.appendChild(card);
       requestAnimationFrame(() => io.observe(card));
