@@ -1478,6 +1478,9 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .status-badge.pending { background: #FEF3C7; color: #92400E; }
 .status-badge.dispatched { background: #DBEAFE; color: #1E40AF; }
+.status-badge.confirmed { background: #E0E7FF; color: #3730A3; }
+.status-badge.processing { background: #EDE9FE; color: #5B21B6; }
+.status-badge.out_for_delivery { background: #CFFAFE; color: #155E75; }
 .status-badge.delivered { background: #D1FAE5; color: #065F46; }
 .status-badge.cancelled { background: #FEE2E2; color: #991B1B; }
 .status-badge.active { background: #D1FAE5; color: #065F46; }

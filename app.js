@@ -633,7 +633,7 @@ export function listenToOrders(callback) {
         let q;
         if (state.isAdmin) {
             // Admin: all orders
-            q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+            q = query(collection(db, 'orders'));   // no orderBy: it would silently hide orders that lack createdAt
         } else {
             // Regular user: only own orders
             q = query(

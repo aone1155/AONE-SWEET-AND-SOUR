@@ -53,6 +53,7 @@
         .status-badge.dispatched { background: #DBEAFE; color: #1E40AF; }
         .status-badge.delivered { background: #D1FAE5; color: #065F46; }
         .status-badge.cancelled { background: #FEE2E2; color: #991B1B; }
+        .status-badge.out_for_delivery { background: #CFFAFE; color: #155E75; }
         .empty-orders { text-align: center; padding: 2.5rem 1rem; }
         .empty-orders i { font-size: 4rem; color: var(--gray-300); margin-bottom: 1rem; }
         .empty-orders h3 { font-size: 1.2rem; font-weight: 700; }
@@ -145,7 +146,8 @@
             <button data-status="pending">Pending</button>
             <button data-status="confirmed">Confirmed</button>
             <button data-status="processing">Processing</button>
-            <button data-status="dispatched">Dispatched</button>
+            <button data-status="dispatched">Shipped</button>
+            <button data-status="out_for_delivery">Out for delivery</button>
             <button data-status="delivered">Delivered</button>
             <button data-status="cancelled">Cancelled</button>
         </div>
@@ -155,9 +157,16 @@
             <div class="skeleton-card"><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div>
         </div>
 
-        <div style="text-align:center;margin-top:1.5rem;">
-            <button class="track-order-btn" id="trackOrderBtn"><i class="fas fa-search"></i> Track Order by Order ID</button>
-        </div>
+        <section id="publicTrackingPanel" aria-labelledby="trackTitle" style="max-width:620px;margin:1.5rem auto;padding:1.25rem;background:var(--white);border:1px solid var(--gray-200);border-radius:16px;box-shadow:var(--shadow-sm);">
+            <h2 id="trackTitle" style="font-size:1.2rem;margin-bottom:.35rem;">Track Your Order</h2>
+            <p style="color:var(--gray-500);font-size:.88rem;margin-bottom:1rem;">Enter your Order ID. No login, email or account needed.</p>
+            <form id="publicTrackingForm" style="display:grid;gap:.7rem;" novalidate>
+                <label for="trackingOrderId" style="font-size:.85rem;font-weight:600;">Enter your Order ID</label>
+                <input id="trackingOrderId" name="orderId" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="14" placeholder="e.g. SS1" style="display:block;width:100%;padding:.85rem;border:1px solid var(--gray-300);border-radius:10px;font-size:1rem;text-transform:uppercase;">
+                <button class="btn-primary" id="trackBtn" type="submit"><i class="fas fa-search"></i> Track Order</button>
+            </form>
+            <div id="publicTrackingResult" aria-live="polite" style="margin-top:1rem;"></div>
+        </section>
     </main>
 
     <div class="toast-container" id="toast"></div>
@@ -186,6 +195,7 @@
             onAuthStateChanged,
             doc, getDoc, collection, query, where, getDocs, onSnapshot
         } from './firebase-config.js';
+        import { STATUS_LABELS, STATUS_FLOW, STATUS_TEXT, normalizeStatus, cleanOrderNoInput, TRACK_RE, PAYMENT_LABELS, toMillis } from './order-core.js';
 
         const container = document.getElementById('ordersContainer');
         const toast = document.getElementById('toast');
@@ -266,7 +276,7 @@
                 const date = order.createdAt?.toDate?.() || (order.date ? new Date(order.date) : new Date());
                 const items = order.items || [];
                 const statusClass = order.status || 'pending';
-                const statusText = statusClass.charAt(0).toUpperCase() + statusClass.slice(1);
+                const statusText = STATUS_LABELS[normalizeStatus(statusClass)] || statusClass;
                 html += `
                     <div class="order-card" onclick="window.location.href='order-details.html?id=${order.id}'">
                         <div class="order-header">
@@ -296,7 +306,7 @@
             const localOrders = (() => { try { return JSON.parse(localStorage.getItem('ss_orders_v1')) || []; } catch { return []; } })();
             const merged = [...firestoreOrders];
             localOrders.forEach(lo => {
-                if (!merged.find(o => o.id === lo.id || o.orderNo === lo.id)) merged.push(lo);
+                if (!merged.find(o => o.id === lo.id || o.orderNo === lo.id || (lo.orderNo && o.orderNo === lo.orderNo))) merged.push(lo);
             });
             merged.sort((a, b) => {
                 const da = a.createdAt?.toDate?.() || a.date || 0;
@@ -335,25 +345,61 @@
 
         async function loadOrders() { startOrdersListener(); }
 
-        // Track Order Modal
-        document.getElementById('trackOrderBtn')?.addEventListener('click', () => {
-            // Simple prompt-based tracking (can be enhanced)
-            const orderId = prompt('Enter your Order ID (e.g., SS12345678):');
-            if (!orderId) return;
-            const trimmed = orderId.trim().toUpperCase();
-            if (!trimmed) return;
+        // Public tracking lookup by Order ID only. The tracking record holds NO name, phone, e-mail or street address.
+        const escT = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmtDT = iso => { const t = toMillis(iso); return t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; };
+        const fmtD = iso => { const t = toMillis(iso); return t ? new Date(t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+        const money = v => '₹' + Math.round(Number(v) || 0).toLocaleString('en-IN');
+        const trackErr = msg => `<p role="alert" style="color:#b42318;font-weight:600;background:#fef3f2;padding:.8rem 1rem;border-radius:10px">${escT(msg)}</p>`;
+
+        function trackingHtml(o) {
+            const st = normalizeStatus(o.status);
+            const at = {}; (o.statusHistory || []).forEach(h => { at[normalizeStatus(h.status)] = h.at; });
+            const cancelled = st === 'cancelled';
+            const reached = cancelled ? STATUS_FLOW.filter(s => at[s]) : STATUS_FLOW.slice(0, STATUS_FLOW.indexOf(st) + 1);
+            const steps = STATUS_FLOW.map(s => {
+                const done = reached.includes(s), current = !cancelled && s === st;
+                const dot = done ? (current ? '#f08c2e' : '#16a34a') : '#d1d5db';
+                return `<li style="display:flex;gap:.7rem;padding:.55rem 0;align-items:flex-start;opacity:${done ? 1 : .55}">
+                    <span aria-hidden="true" style="flex:0 0 18px;height:18px;border-radius:50%;background:${dot};margin-top:2px;color:#fff;font-size:.65rem;display:flex;align-items:center;justify-content:center">${done && !current ? '✓' : ''}</span>
+                    <span><b style="font-size:.92rem">${escT(STATUS_LABELS[s])}</b>${current ? ' <span style="font-size:.7rem;background:#fff1e0;color:#b45309;padding:.05rem .45rem;border-radius:20px">Current</span>' : ''}
+                    <span style="display:block;font-size:.75rem;color:#667085">${at[s] ? escT(fmtDT(at[s])) : ''}</span></span></li>`;
+            }).join('');
+            const items = (o.items || []).map(i => `<tr><td style="padding:.4rem 0">${escT(i.name)}</td><td style="text-align:center">${escT(i.qty)}</td><td style="text-align:right">${money((Number(i.price) || 0) * (Number(i.qty) || 1))}</td></tr>`).join('');
+            return `<div style="border:1px solid var(--gray-200);border-radius:14px;padding:1rem">
+                <div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center">
+                    <div><div style="font-size:.72rem;color:#667085;text-transform:uppercase;letter-spacing:.5px">Order ID</div><div style="font-size:1.6rem;font-weight:800">${escT(o.orderNo)}</div><div style="font-size:.8rem;color:#667085">Placed on ${escT(fmtD(o.createdAt))}</div></div>
+                    <span class="status-badge ${escT(st)}" style="font-size:.8rem;padding:.25rem .8rem">${escT(STATUS_LABELS[st])}</span></div>
+                ${cancelled ? `<p style="margin:.8rem 0 0;background:#fef3f2;color:#991b1b;padding:.7rem .9rem;border-radius:10px;font-size:.88rem">${escT(STATUS_TEXT.cancelled)}</p>` : `<p style="margin:.8rem 0 0;font-size:.88rem;color:#475467">${escT(STATUS_TEXT[st])}</p>`}
+                <h3 style="font-size:.95rem;margin:1.1rem 0 .3rem">Order status</h3><ol style="list-style:none;margin:0;padding:0">${steps}</ol>
+                ${cancelled ? `<p style="font-size:.78rem;color:#667085">Cancelled on ${escT(fmtDT(at.cancelled))}</p>` : ''}
+                <h3 style="font-size:.95rem;margin:1.1rem 0 .3rem">Products ordered</h3>
+                <table style="width:100%;font-size:.88rem;border-collapse:collapse"><thead><tr style="color:#667085;font-size:.72rem;text-transform:uppercase"><th style="text-align:left;font-weight:600">Product</th><th>Qty</th><th style="text-align:right">Amount</th></tr></thead><tbody>${items}</tbody>
+                <tfoot><tr><td colspan="2" style="padding-top:.6rem;font-weight:700;border-top:1px solid #e5e7eb">Total</td><td style="text-align:right;padding-top:.6rem;font-weight:800;border-top:1px solid #e5e7eb">${money(o.total)}</td></tr></tfoot></table>
+                ${o.paymentStatus && PAYMENT_LABELS[o.paymentStatus] ? `<p style="font-size:.85rem;margin:.7rem 0 0"><b>Payment:</b> ${escT(PAYMENT_LABELS[o.paymentStatus])}</p>` : ''}
+                ${(o.deliveryCity || o.deliveryState) ? `<p style="font-size:.85rem;margin:.4rem 0 0"><b>Delivery to:</b> ${escT([o.deliveryCity, o.deliveryState].filter(Boolean).join(', '))}</p>` : ''}
+            </div>`;
+        }
+
+        async function runTracking(raw) {
+            const result = document.getElementById('publicTrackingResult'), btn = document.getElementById('trackBtn');
+            const orderNo = cleanOrderNoInput(raw);
+            if (!orderNo) { result.innerHTML = trackErr('Please enter your Order ID, for example SS1.'); return; }
+            if (!TRACK_RE.test(orderNo)) { result.innerHTML = trackErr('That does not look like an Order ID. Order IDs look like SS1, SS25 or SS104.'); return; }
+            btn.disabled = true; result.innerHTML = '<p style="color:#667085">Looking up your order…</p>';
             try {
-                const localOrders = JSON.parse(localStorage.getItem('ss_orders_v1')) || [];
-                const found = localOrders.find(o => o.id.toUpperCase() === trimmed);
-                if (found) {
-                    window.location.href = `order-details.html?id=${found.id}`;
-                } else {
-                    showToast('Order not found. Please check your Order ID.', 'error');
-                }
-            } catch {
-                showToast('Order not found.', 'error');
-            }
-        });
+                const snap = await getDoc(doc(db, 'orderTracking', orderNo));
+                if (!snap.exists() || snap.data().orderNo !== orderNo) { result.innerHTML = trackErr(`We could not find order ${orderNo}. Please check the Order ID and try again.`); return; }
+                result.innerHTML = trackingHtml(snap.data());
+            } catch (error) {
+                console.error('Tracking error:', error);
+                result.innerHTML = trackErr(error && error.code === 'permission-denied'
+                    ? 'Order tracking is temporarily unavailable. Please try again later or message us on WhatsApp.'
+                    : 'We could not reach the server. Please check your connection and try again.');
+            } finally { btn.disabled = false; }
+        }
+        document.getElementById('publicTrackingForm')?.addEventListener('submit', e => { e.preventDefault(); runTracking(document.getElementById('trackingOrderId').value); });
+        { const q = new URLSearchParams(location.search).get('track'); if (q) { document.getElementById('trackingOrderId').value = cleanOrderNoInput(q); runTracking(q); document.getElementById('publicTrackingPanel').scrollIntoView(); } }
 
         window.addEventListener('storage', (e) => { if (e.key === 'ss_orders_v1') loadOrders(); });
 
@@ -372,10 +418,9 @@
             else {
                 container.innerHTML = `
                     <div class="empty-orders">
-                        <i class="fas fa-lock"></i>
-                        <h3>Please Login</h3>
-                        <p>Login to view your orders.</p>
-                        <a href="login.html" class="btn-primary">Login</a>
+                        <i class="fas fa-box-open"></i>
+                        <h3>Track an order without login</h3>
+                        <p>Enter your Order ID in the tracking form below.</p>
                     </div>
                 `;
                 updateBadges();

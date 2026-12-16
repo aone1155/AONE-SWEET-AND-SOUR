@@ -92,13 +92,14 @@
         <div class="success-card">
             <div class="icon"><i class="fas fa-check-circle"></i></div>
             <h1>Order Placed! 🎉</h1>
-            <p>Your order has been sent to Sweet & Sour via WhatsApp. You'll receive a confirmation shortly.</p>
-            <div class="order-id" id="orderIdDisplay">Order #<span id="orderId"></span></div>
+            <p>Your order has been saved with Sweet &amp; Sour. Keep your Order ID — you can track your order with it, no login needed.</p>
+            <div class="order-id" id="orderIdDisplay">Order ID: <span id="orderId"></span></div>
             <div class="whatsapp-message">
-                <i class="fab fa-whatsapp"></i> We've sent your order details to our WhatsApp. Please check your WhatsApp for confirmation.
+                <i class="fab fa-whatsapp"></i> Optional: send your order details to us on WhatsApp so we can confirm delivery charges quickly.
+                <div style="margin-top:.7rem"><a id="waSend" class="btn-primary" href="#" target="_blank" rel="noopener" style="display:none"><i class="fab fa-whatsapp"></i> Send order on WhatsApp</a></div>
             </div>
             <div class="actions">
-                <a href="orders.html" class="btn-primary"><i class="fas fa-shopping-bag"></i> View Orders</a>
+                <a id="trackLink" href="orders.html" class="btn-primary"><i class="fas fa-truck"></i> Track Order</a>
                 <a href="index.html" class="btn-secondary"><i class="fas fa-home"></i> Home</a>
             </div>
         </div>
@@ -134,6 +135,12 @@
         const urlParams = new URLSearchParams(window.location.search);
         const orderId = urlParams.get('id');
         if (orderId) { document.getElementById('orderId').textContent = orderId; }
+        try {
+            const wa = JSON.parse(sessionStorage.getItem('ss_last_order_wa') || 'null');
+            const a = document.getElementById('waSend');
+            if (wa && wa.orderNo === orderId && /^https:\/\/wa\.me\//.test(wa.url)) { a.href = wa.url; a.style.display = 'inline-flex'; }
+        } catch (e) {}
+        document.getElementById('trackLink').href = 'orders.html' + (orderId ? '?track=' + encodeURIComponent(orderId) : '') + '#publicTrackingPanel';
 
         const avatarInitial = document.getElementById('avatarInitial');
         const profileIcon = document.getElementById('profileIcon');

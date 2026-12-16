@@ -95,16 +95,43 @@ service cloud.firestore {
 
     // ============================================
     // ORDERS
-    // - Customer can create own orders and read own orders
-    // - Admin can read/update/delete all orders
+    // - Customer can read only their own orders; admin reads/updates/deletes every order.
+    // - Guest checkout is allowed ONLY through the atomic order transaction (see below): the order,
+    //   its public tracking record and the sequence counter must be written together, and the order number
+    //   must equal the new counter value. Guests can never read, update or delete orders.
     // ============================================
+    function ordersPath(id) { return /databases/$(database)/documents/orders/$(id); }
+    function trackingPath(no) { return /databases/$(database)/documents/orderTracking/$(no); }
+    function counterPath() { return /databases/$(database)/documents/orderCounters/ss; }
+
+    function validNewOrder(orderId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'orderNo','requestId','date','status','customerId','customerName','phone','email',
+          'address','area','city','state','pincode','items','subtotal','discount',
+          'delivery','total','createdAt','updatedAt','source','channel'
+        ]) &&
+        ((isSignedIn() && d.customerId == request.auth.uid) || (!isSignedIn() && d.customerId == 'guest')) &&
+        d.orderNo is string && d.orderNo.matches('^SS[1-9][0-9]{0,8}$') &&
+        d.orderNo == 'SS' + string(getAfter(counterPath()).data.lastNumber) &&
+        existsAfter(trackingPath(d.orderNo)) &&
+        getAfter(trackingPath(d.orderNo)).data.orderRef == orderId &&
+        orderId == 'w' + d.requestId &&
+        d.requestId is string && d.requestId.size() >= 12 && d.requestId.size() <= 32 &&
+        d.customerName is string && d.customerName.size() >= 2 && d.customerName.size() <= 100 &&
+        d.phone is string && d.phone.matches('^[0-9]{10}$') &&
+        d.address is string && d.address.size() > 0 && d.address.size() <= 500 &&
+        d.area is string && d.city is string && d.state is string &&
+        d.pincode is string && d.pincode.matches('^[0-9]{6}$') &&
+        d.total is number && d.total >= 250 &&
+        d.subtotal is number && d.subtotal >= 250 &&
+        d.items is list && d.items.size() > 0 && d.items.size() <= 50 &&
+        d.status == 'pending';
+    }
+
     match /orders/{orderId} {
-      allow read: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
-      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid
-        && request.resource.data.total is number && request.resource.data.total >= 250
-        && request.resource.data.subtotal is number && request.resource.data.subtotal >= 250
-        && request.resource.data.items is list && request.resource.data.items.size() > 0
-        && request.resource.data.items.size() <= 50;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isAdmin() || validNewOrder(orderId);
       allow update, delete: if isAdmin();
     }
 
@@ -182,6 +209,48 @@ service cloud.firestore {
         && request.resource.data.page is string && request.resource.data.page.size() <= 60
         && request.resource.data.device in ['mobile', 'desktop'];
       allow delete: if true;
+    }
+
+
+    // Sequential order number allocator (SS1, SS2, …).
+    // Readable by the checkout transaction (it only exposes the running order count). A non-admin may only
+    // move it forward by exactly one AND only in the same atomic write that creates the matching order, so
+    // numbers can neither be skipped nor reused.
+    match /orderCounters/{counterId} {
+      allow get: if counterId == 'ss';
+      allow list: if false;
+      allow create: if counterId == 'ss' && (isAdmin() || (
+        request.resource.data.keys().hasOnly(['lastNumber','updatedAt']) &&
+        request.resource.data.lastNumber == 1 &&
+        existsAfter(trackingPath('SS1'))));
+      allow update: if counterId == 'ss' && (isAdmin() || (
+        request.resource.data.keys().hasOnly(['lastNumber','updatedAt']) &&
+        request.resource.data.lastNumber is int &&
+        resource.data.lastNumber is int &&
+        request.resource.data.lastNumber == resource.data.lastNumber + 1 &&
+        existsAfter(trackingPath('SS' + string(request.resource.data.lastNumber)))));
+      allow delete: if isAdmin();
+    }
+
+    // Public order tracking — keyed by the SS number, contains ONLY non-sensitive data
+    // (status, history, items, total, city/state). No name, phone, e-mail, street address or user id.
+    // Get-by-id is public; listing is admin-only. The record is also the uniqueness registry for order numbers:
+    // clients can only CREATE it (never overwrite), and only together with the matching order and counter bump.
+    match /orderTracking/{orderNo} {
+      allow get: if orderNo.matches('^SS[1-9][0-9]*$');
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        orderNo.matches('^SS[1-9][0-9]{0,8}$') &&
+        request.resource.data.keys().hasOnly(['orderNo','orderRef','status','createdAt','updatedAt','total','items','paymentStatus','deliveryCity','deliveryState','statusHistory']) &&
+        request.resource.data.orderNo == orderNo &&
+        request.resource.data.orderRef is string &&
+        existsAfter(ordersPath(request.resource.data.orderRef)) &&
+        getAfter(ordersPath(request.resource.data.orderRef)).data.orderNo == orderNo &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.items is list && request.resource.data.items.size() <= 50 &&
+        request.resource.data.statusHistory is list && request.resource.data.statusHistory.size() == 1 &&
+        orderNo == 'SS' + string(getAfter(counterPath()).data.lastNumber));
+      allow update, delete: if isAdmin();
     }
 
     // ============================================

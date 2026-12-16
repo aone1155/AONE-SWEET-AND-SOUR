@@ -43,6 +43,20 @@ const cart = await read('cart.html'), checkout = await read('checkout.html'), ap
 for (const [n, t] of [['cart.html', cart], ['checkout.html', checkout], ['app.js', appjs]])
   if (/FREE delivery|499/.test(t)) fail(`${n} still contains free-delivery wording/threshold`);
 if (!/total >= 250/.test(await read('firestore.rules'))) fail('firestore.rules is missing the ₹250 minimum');
+const rules = await read('firestore.rules'), admin = await read('admin.html');
+const orders = await read('order-service.js'), orgs = await read('orders.html'), core = await read('order-core.js');
+if (!/getAfter\(counterPath\(\)\)/.test(rules) || !/existsAfter\(trackingPath/.test(rules)) fail('firestore.rules does not tie order creation to the atomic counter + tracking write');
+if (!/!isSignedIn\(\) && d\.customerId == 'guest'/.test(rules)) fail('firestore.rules does not permit validated guest order creation');
+if (/orderNo is string && request\.resource\.data\.orderNo\.size\(\) <= 80/.test(rules)) fail('firestore.rules still accepts arbitrary order numbers');
+if (!/orderService\.placeOrder\(/.test(checkout)) fail('checkout does not save orders through the atomic order service');
+if (/allocateOrderNumber|setDoc\(doc\(db, 'orders'/.test(checkout)) fail('checkout still uses the old non-atomic order save');
+if (!/runTransaction\(db/.test(orders) || !/orderCounters/.test(orders)) fail('order-service.js is missing the transactional counter');
+if (!/Import Orders/.test(await read('admin-orders.js')) || !/historical_import/.test(orders)) fail('admin order import workflow missing');
+if (/type=\"email\"|trackingEmail|name=\"email\"/.test(orgs.slice(orgs.indexOf('publicTrackingPanel'), orgs.indexOf('</section>', orgs.indexOf('publicTrackingPanel'))))) fail('tracking form must not ask for e-mail');
+if (!/Track Your Order/.test(orgs) || !/Enter your Order ID/.test(orgs)) fail('tracking page is missing the Order-ID-only form');
+for (const f of ['order-core.js', 'order-service.js', 'courier-slip.js', 'admin-orders.js'])
+  if (!existsSync(join(root, f))) fail('missing ' + f);
+if (!/FARUKBHAM/.test(core) || !/A One Sweet and Sour, BagalTalav Main Road/.test(core) || !/76982 42215/.test(core)) fail('courier sender details are wrong');
 if (/appleLoginBtn|Continue with Apple/.test(await read('login.html'))) fail('login.html still exposes Apple sign-in');
 if (/appleSignupBtn|Continue with Apple/.test(await read('signup.html'))) fail('signup.html still exposes Apple sign-in');
 if (/if \(!currentUser && !isBuyNowMode\)/.test(checkout)) fail('checkout.html still blocks guest checkout');

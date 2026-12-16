@@ -206,8 +206,9 @@
             onAuthStateChanged,
             doc, getDoc, setDoc, collection, addDoc, Timestamp,
             getProductUrl,
-            getBaseUrl
+            getBaseUrl, updateDoc
         } from './firebase-config.js';
+        import { orderService } from './order-utils.js';
 
         const container = document.getElementById('checkoutContainer');
         const toast = document.getElementById('toast');
@@ -421,7 +422,37 @@
             return out;
         }
 
+        // ---- Order placement -------------------------------------------------------------
+        // The order is NOT considered placed until Firestore confirms the atomic save (counter + order + tracking).
+        // WhatsApp is only an additional notification that opens AFTER a successful save.
+        let placing = false;                                   // blocks double-taps / re-entrancy
+        const PENDING_KEY = 'ss_order_pending_v1', REQ_KEY = 'ss_order_request_v1';
+        const pendingStore = {
+            get(id) { try { return (JSON.parse(sessionStorage.getItem(PENDING_KEY)) || {})[id] || null; } catch { return null; } },
+            set(id, v) { try { const m = JSON.parse(sessionStorage.getItem(PENDING_KEY)) || {}; m[id] = v; sessionStorage.setItem(PENDING_KEY, JSON.stringify(m)); } catch {} },
+            remove(id) { try { const m = JSON.parse(sessionStorage.getItem(PENDING_KEY)) || {}; delete m[id]; sessionStorage.setItem(PENDING_KEY, JSON.stringify(m)); } catch {} }
+        };
+        function currentRequestId() {                          // one id per checkout attempt; reused on retry so a retry can never duplicate
+            let id = null;
+            try { id = sessionStorage.getItem(REQ_KEY); } catch {}
+            if (!id || id.length < 12) {
+                const a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+                id = Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+                try { sessionStorage.setItem(REQ_KEY, id); } catch {}
+            }
+            return id;
+        }
+
+        function setPlacing(on) {
+            placing = on;
+            const btn = document.getElementById('placeOrderBtn');
+            if (!btn) return;
+            btn.disabled = on; btn.classList.toggle('btn-loading', on);
+            btn.setAttribute('aria-busy', on ? 'true' : 'false');
+        }
+
         async function placeOrder() {
+            if (placing) return;                               // second tap while saving is ignored
             const fullName = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('phone').value.trim();
             const email = document.getElementById('email').value.trim();
@@ -434,118 +465,77 @@
             if (!fullName || !phone || !address || !area || !city || !state || !pincode) { showToast('Please fill in all required fields', 'error'); return; }
             if (!/^[0-9]{10}$/.test(phone)) { showToast('Please enter a valid 10-digit phone number', 'error'); return; }
             if (!/^[0-9]{6}$/.test(pincode)) { showToast('Please enter a valid 6-digit pincode', 'error'); return; }
-
             if (!window.SSOrder.validName(fullName)) { showToast('Please enter a valid name', 'error'); return; }
             const rawCart = getActiveCheckoutItems();
             if (rawCart.length === 0) { showToast('Your cart is empty', 'error'); return; }
             if (rawCart.some(i => !window.SSOrder.validQty(i.qty || 1))) { showToast('Invalid quantity in your order', 'error'); return; }
 
-            const btn0 = document.getElementById('placeOrderBtn');
-            btn0.classList.add('btn-loading'); btn0.disabled = true;
-            // Re-read live price/availability from Firestore (real loading state); never trust localStorage/sessionStorage prices.
-            let cart;
-            try { cart = await verifyItems(rawCart); }
-            catch (err) {
-                btn0.classList.remove('btn-loading'); btn0.disabled = false;
-                showToast(err.message || 'Could not verify products. Please try again.', 'error'); return;
-            }
-            const totals = calculateTotals(cart);
-            if (!window.SSOrder.meetsMinimum(totals.subtotal)) {
-                btn0.classList.remove('btn-loading'); btn0.disabled = false;
-                showToast('Minimum order value is ' + window.SSOrder.inr(window.SSOrder.MIN_ORDER) + '. Add more products to continue.', 'error');
-                renderCheckout(); return;
-            }
-            const orderId = 'SS' + Date.now().toString().slice(-8);
-
-            const order = {
-                orderNo: orderId,
-                date: new Date().toISOString(),
-                status: 'pending',
-                customerId: currentUser ? currentUser.uid : 'guest',
-                customerName: fullName,
-                phone: phone,
-                email: email || '',
-                address: address,
-                area: area,
-                city: city,
-                state: state,
-                pincode: pincode,
-                items: cart.map(item => ({
-                    id: item.id,
-                    name: item.name,
-                    price: item.price,
-                    qty: item.qty,
-                    image: item.image || '',
-                    sku: item.sku || ''
-                })),
-                subtotal: totals.subtotal,
-                discount: totals.totalDiscount,
-                delivery: 'To be confirmed',
-                total: totals.total,
-                createdAt: Timestamp.now(),
-                updatedAt: Timestamp.now()
-            };
-
-            const btn = btn0;
-
+            setPlacing(true);
+            let redirected = false;
             try {
-                // Document ID == order number, so admin updates and the customer's page always point to the same record.
-                // Guests (direct Buy Now) are not signed in, so Firestore rules would reject the write: the order goes to WhatsApp + this device only.
-                if (currentUser) await setDoc(doc(db, 'orders', orderId), order);
-            } catch (error) {
-                if (error.code === 'permission-denied') {
-                    console.warn('🔒 Order write denied — proceeding with WhatsApp order');
-                    showToast('Order saved locally. Sending via WhatsApp...', 'info');
-                } else {
-                    console.warn('Order save error:', error.message);
+                // Re-read live price/availability from Firestore; never trust localStorage/sessionStorage prices.
+                let cart;
+                try { cart = await verifyItems(rawCart); }
+                catch (err) { showToast(err.message || 'Could not verify products. Please try again.', 'error'); return; }
+                const totals = calculateTotals(cart);
+                if (!window.SSOrder.meetsMinimum(totals.subtotal)) {
+                    showToast('Minimum order value is ' + window.SSOrder.inr(window.SSOrder.MIN_ORDER) + '. Add more products to continue.', 'error');
+                    renderCheckout(); return;
                 }
-                // Continue with WhatsApp regardless — orders also saved locally
+
+                const data = {
+                    date: new Date().toISOString(),
+                    customerId: currentUser ? currentUser.uid : 'guest',
+                    customerName: fullName, phone, email: email || '',
+                    address, area, city, state, pincode,
+                    items: cart.map(item => ({ id: item.id, name: item.name, price: item.price, qty: item.qty, image: item.image || '', sku: item.sku || '' })),
+                    subtotal: totals.subtotal, discount: totals.totalDiscount,
+                    delivery: 'To be confirmed', total: totals.total,
+                    source: 'website', channel: 'website'
+                };
+
+                let saved;
+                try {
+                    saved = await orderService.placeOrder(data, { requestId: currentRequestId(), store: pendingStore });
+                } catch (error) {
+                    console.error('Order save failed:', error);
+                    // Nothing was saved: keep the cart, do NOT open WhatsApp, let the customer retry safely.
+                    showToast(error.code === 'permission-denied'
+                        ? 'We could not place your order right now (permission error). Please message us on WhatsApp or try again later.'
+                        : error.code === 'network'
+                            ? 'No connection — your order was NOT placed. Check your internet and tap Place Order again.'
+                            : 'Your order was NOT placed. Please try again.', 'error');
+                    return;
+                }
+                const orderId = saved.orderNo;
+                try { sessionStorage.removeItem(REQ_KEY); } catch {}
+
+                // Convenience copy for the guest's device (Firestore is the source of truth).
+                try {
+                    const orders = JSON.parse(localStorage.getItem('ss_orders_v1')) || [];
+                    orders.push({ ...data, id: saved.orderRef, orderNo: orderId, status: 'pending', createdAt: data.date, updatedAt: data.date, cloudSaved: true });
+                    localStorage.setItem('ss_orders_v1', JSON.stringify(orders));
+                } catch (e) { console.warn('Could not save to localStorage:', e); }
+
+                if (isBuyNowMode) clearBuyNowItems(); else saveCart([]);
+                const cartBadge = document.getElementById('cartBadge');
+                if (cartBadge && !isBuyNowMode) cartBadge.style.display = 'none';
+
+                const itemsList = cart.map(item => `• ${item.name}\n  SKU: ${item.sku || 'N/A'}\n  Qty: ${item.qty} × ₹${item.price} = ₹${(item.price * item.qty).toFixed(0)}\n  Link: ${getProductUrl(item.id)}`).join('\n\n');
+                let message = `🍬 *New Order — Sweet & Sour* 🍬\n\n📋 *Order ID:* ${orderId}\n\n🛒 *Products:*\n${itemsList}\n\n`;
+                message += `📊 *Subtotal:* ₹${totals.subtotal.toFixed(0)}\n`;
+                if (totals.totalDiscount > 0) message += `💰 *Discount:* -₹${totals.totalDiscount.toFixed(0)}\n`;
+                message += `🚚 *Delivery Charge:* Please share on WhatsApp\n💳 *Product total (excluding delivery):* ₹${totals.total.toFixed(0)}\n\n`;
+                message += `👤 *Customer:*\n${fullName}\n📞 ${phone}\n📧 ${email || 'N/A'}\n\n`;
+                message += `📍 *Delivery Address:*\n${address}\nArea: ${area}\n${city}, ${state} - ${pincode}\n\n🙏 Thank you for ordering from Sweet & Sour!`;
+                const waUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
+                try { sessionStorage.setItem('ss_last_order_wa', JSON.stringify({ orderNo: orderId, url: waUrl })); } catch {}
+                try { window.open(waUrl, '_blank'); } catch {}      // optional extra; the success page also offers a WhatsApp button
+                redirected = true;                                   // keep the button locked while the page navigates
+                window.location.href = 'order-success.html?id=' + encodeURIComponent(orderId);
+            } finally {
+                if (!redirected) setPlacing(false);
             }
-
-            try {
-                let orders = JSON.parse(localStorage.getItem('ss_orders_v1')) || [];
-                orders.push({
-                    ...order,
-                    id: orderId,
-                    createdAt: order.date,
-                    updatedAt: order.date
-                });
-                localStorage.setItem('ss_orders_v1', JSON.stringify(orders));
-            } catch (e) {
-                console.warn('Could not save to localStorage:', e);
-            }
-
-            if (isBuyNowMode) {
-                clearBuyNowItems();
-            } else {
-                saveCart([]);
-            }
-
-            const cartBadge = document.getElementById('cartBadge');
-            if (cartBadge && !isBuyNowMode) cartBadge.style.display = 'none';
-
-            let itemsList = cart.map(item => {
-                const productUrl = getProductUrl(item.id);
-                return `• ${item.name}\n  SKU: ${item.sku || 'N/A'}\n  Qty: ${item.qty} × ₹${item.price} = ₹${(item.price * item.qty).toFixed(0)}\n  Link: ${productUrl}\n  Image: ${item.image || 'N/A'}`;
-            }).join('\n\n');
-
-            let message = `🍬 *New Order — Sweet & Sour* 🍬\n\n`;
-            message += `📋 *Order ID:* ${orderId}\n\n`;
-            message += `🛒 *Products:*\n${itemsList}\n\n`;
-            message += `📊 *Subtotal:* ₹${totals.subtotal.toFixed(0)}\n`;
-            if (totals.totalDiscount > 0) message += `💰 *Discount:* -₹${totals.totalDiscount.toFixed(0)}\n`;
-            message += `🚚 *Delivery Charge:* Please share on WhatsApp\n`;
-            message += `💳 *Product total (excluding delivery):* ₹${totals.total.toFixed(0)}\n\n`;
-            message += `👤 *Customer:*\n${fullName}\n📞 ${phone}\n📧 ${email || 'N/A'}\n\n`;
-            message += `📍 *Delivery Address:*\n${address}\nArea: ${area}\n${city}, ${state} - ${pincode}\n\n`;
-            message += `🙏 Thank you for ordering from Sweet & Sour!`;
-
-            const waUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
-            const w = window.open(waUrl, '_blank');
-            btn.classList.remove('btn-loading');
-            btn.disabled = false;
-            if (!w) { window.location.href = waUrl; return; }   // popup blocked / WebView
-            window.location.href = 'order-success.html?id=' + orderId;
         }
 
         function updateBadges() {
